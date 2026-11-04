@@ -1,4 +1,5 @@
 # 对 pure_imm WNN 对象中的小胶质细胞做 Slingshot 拟时序分析。
+# 输入是在小胶质细胞子集上重新降维（rewnn）后的对象。
 # 分析目标：
 # 1. 在 wnn.umap 的 2 维坐标上，以 mg_level3 作为簇标签推断谱系。
 # 2. 起点簇设为 C1_Homeo_CX3CR1，不指定终点簇，由数据自己推出分叉结构。
@@ -8,10 +9,10 @@ library(Seurat)
 library(slingshot)
 library(ggplot2)
 
-in_rds <- "data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat_formonocle.rds"
-out_dir <- "data/processed/Atlas_20260721/output/wnn/pure_imm/slingshot"
-table_dir <- "results/tables/slingshot_pure_imm_wnn"
-plot_dir <- "results/plots/slingshot_pure_imm_wnn"
+in_rds <- "data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_rewnn_seurat_formonocle.rds"
+out_dir <- "data/processed/Atlas_20260721/output/wnn/pure_imm/slingshot_rewnn"
+table_dir <- "results/tables/slingshot_pure_imm_rewnn"
+plot_dir <- "results/plots/slingshot_pure_imm_rewnn"
 for (d in c(out_dir, table_dir, plot_dir)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
 cluster_col <- "mg_level3"
