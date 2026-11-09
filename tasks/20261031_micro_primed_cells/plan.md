@@ -1,7 +1,7 @@
 # Microglia C2 程序的染色质 priming 分析方案
 
 版本：v3，2026-11-04（v3 修订第 3.1 节 G 的定义，取消降采样，删去敏感性分析、MIRA 阶段、Healthy 年龄梯度与 motif 分析）
-工作目录：仓库根目录下的 `tasks/micro_primed_cells/`。本项目的全部产出，包括脚本、中间对象、结果表、图和日志，都放在该文件夹内，不写入仓库的其他目录。本项目不适用 `AGENTS.md` 中 Repository Layout 一节的约束，其余约束照常适用。下文所有相对路径都相对于该文件夹。
+工作目录：仓库根目录下的 `tasks/20261031_micro_primed_cells/`。本项目的全部产出，包括脚本、中间对象、结果表、图和日志，都放在该文件夹内，不写入仓库的其他目录。本项目不适用 `AGENTS.md` 中 Repository Layout 一节的约束，其余约束照常适用。下文所有相对路径都相对于该文件夹。
 目标：检验疾病样本中尚未进入 C2_Lipid_GPNMB 状态的 microglia，是否已在 C2 程序的调控元件上出现染色质开放而转录未启动的 primed 状态，且程度高于同研究的 Healthy 样本。
 
 产出四部分结果：
@@ -45,13 +45,14 @@
 
 ### 2.1 软件
 
-R 包：Seurat v5、Signac、chromVAR、BSgenome.Hsapiens.UCSC.hg38、EnsDb.Hsapiens.v86、UCell、edgeR、limma、splines、data.table、ggplot2、patchwork。执行前检查是否已安装，版本写入 `results/session_info.txt`。执行者不自行安装任何包。缺少的包停下来报告，给出 pak 安装命令，由研究者安装后再继续，不要更换方法。
+R 包：Seurat v5、presto（FindMarkers 的快速 wilcox 实现）、Signac、chromVAR、BSgenome.Hsapiens.UCSC.hg38、EnsDb.Hsapiens.v86、UCell、edgeR、limma、splines、data.table、ggplot2、patchwork。执行前检查是否已安装，版本写入 `results/session_info.txt`。执行者不自行安装任何包。缺少的包停下来报告，给出 pak 安装命令，由研究者安装后再继续，不要更换方法。
 
 ### 2.2 对象准备
 
+0. 核对第 1 节的状态标签，按第 0 节第 4 条去掉 C5_T_NK_CD8 细胞。
 1. RNA assay 若有多个 counts layer，执行 JoinLayers。
 2. 对 RNA 运行 NormalizeData，默认 LogNormalize，scale factor 为 10000。
-3. 检查 ATAC assay 是否为 ChromatinAssay。若不是，用同一矩阵、同一 peak 坐标重建为 ChromatinAssay，genome 设为 hg38，加入 EnsDb.Hsapiens.v86 注释，注释的染色体命名改为 UCSC 格式。
+3. 检查 ATAC assay 是否为设置了 genome 与基因注释的 ChromatinAssay。若不是，用同一矩阵、同一 peak 坐标重建为 ChromatinAssay，genome 设为 hg38，加入 EnsDb.Hsapiens.v86 注释，注释的染色体命名改为 UCSC 格式。
 4. 对 ATAC 运行 RegionStats，提供 GC 含量，供 LinkPeaks 与 chromVAR 匹配背景 peak。
 5. 每个细胞记录 nCount_RNA、nFeature_RNA、nCount_ATAC。ATAC 为二值矩阵，nCount_ATAC 即开放 peak 数，作为 ATAC 深度。
 6. 准备好的对象保存为 `input/mg_prepared.rds`，后续脚本只读这个文件。
@@ -72,21 +73,28 @@ R 包：Seurat v5、Signac、chromVAR、BSgenome.Hsapiens.UCSC.hg38、EnsDb.Hsap
 
 目的：G 是 C2 状态的特征基因（marker），用于第 4.2 节在单个细胞上打分，因此要求在单细胞水平上对 C2 有特异性。不使用 pseudobulk 差异表达。原因是 pseudobulk 回答的是样本层面总表达量的差异，偏向 FTL、FTH1、B2M 这类在多个状态中都高表达的基因，且只以 C1 为对照时无法排除在其他激活状态中同样升高的基因。
 
+G 只包含 C2 中上调的基因。
+
 1. 在全部细胞上运行 FindMarkers：assay 为 RNA，使用 LogNormalize 后的 data 层，test.use 为 wilcox，ident.1 为 C2_Lipid_GPNMB，ident.2 为其余 11 个状态合并（即全部非 C2 细胞，含 C8_BAM_LYVE1）。
 2. 入选条件：
    - avg_log2FC 大于 1，校正 P 小于 0.05；
    - C2 细胞中的检出比例（pct.1）不少于 25%；
-   - C2 与对照的检出比例之差（pct.1 − pct.2）不少于 0.1；
+   - pct.1 − pct.2 不少于 0.1；
    - 排除线粒体基因（MT-）与核糖体蛋白基因（RPL、RPS）。
-3. 按 avg_log2FC 排序取前 100 个。不足 50 个时停下来报告。
+3. 按 avg_log2FC 排序取前 100 个。不足 10 个时停下来报告。
 4. 单细胞检验把细胞当作独立重复，P 值偏小，因此这里的 P 只用于筛选，不作为统计推断报告。
-5. 输出 `results/A_program/G_genes.csv`：基因、avg_log2FC、校正 P、pct.1、pct.2。
+5. 输出：
+   - `results/A_program/G_genes.csv`：基因、avg_log2FC、校正 P、pct.1、pct.2；
+   - `results/A_program/G_findmarkers_all.csv`：FindMarkers 的完整结果，供检查阈值。
 
-执行记录：v2 曾使用配对 pseudobulk（C2 vs C1，limma voom）定义 G，得到 80 个基因，其中多为高丰度、低特异性基因。经研究者确认改为本节的定义，原结果不再使用。
+执行记录：
+- v2 曾使用配对 pseudobulk（C2 vs C1，limma voom）定义 G，得到 80 个基因，其中多为高丰度、低特异性基因。经研究者确认改为本节的定义，原结果不再使用。
+- 2026-11-04 曾尝试同时定义下调基因 G_down（对称条件）。结果为 0 个：稳态基因在 C2 中只是轻度下降（CX3CR1 log2FC −0.97，P2RY12 −0.59，检出比例不低于对照），下调最强的基因是其他小状态的 marker（IL1B、MKI67 等）。经研究者确认不使用 G_down。
+- 同次运行得到 G 共 20 个基因，少于原定的 50 个。经研究者确认直接使用这 20 个基因，停止条件改为不足 10 个。
 
 ### 3.2 C2 调控 peak 集 P
 
-1. **peak 与基因的连接。** 在全部细胞上运行 LinkPeaks，genes.use 为 G，使用默认的 500 kb 距离、score 阈值 0.05 和 P 阈值 0.05，保留 score 为正的连接。连接主要由 C2 细胞与其他细胞之间的差异驱动，因此得到的是 C2 激活时实际使用的元件。
+1. **peak 与基因的连接。** 在全部细胞上运行 LinkPeaks，genes.use 为 G，使用默认参数：500 kb 距离，|score| 大于 0.05，P 小于 0.05。LinkPeaks 的 P 为 `pnorm(-|z|)`，正、负两个方向的连接都会保留。两个方向的连接都输出，先查看结果，再决定后续是否只用正连接（2026-11-04 起逐步执行，后续步骤待 LinkPeaks 结果出来后再定）。
 2. **差异可及性。** 在全部细胞上比较 C2 与 C1_Homeo_CX3CR1：FindMarkers，assay 为 ATAC，test.use 为 LR，latent.vars 为 nCount_ATAC，min.pct 为 0.02。保留 avg_log2FC 大于 0 且校正 P 小于 0.05 的 peak。
 3. **P 取两者的交集。** 用差异可及性筛选，可以排除在所有 microglia 中都恒定开放的启动子，只保留需要开放的元件。
 4. 按距最近 TSS 是否在 2 kb 以内，把 P 分为启动子 peak 与远端 peak，分别记录。
@@ -243,7 +251,7 @@ M1 回答疾病样本的 primed 比例是否升高，M2 回答升高是否独立
 ## 7. 目录结构与执行顺序
 
 ```
-tasks/micro_primed_cells/
+tasks/20261031_micro_primed_cells/
   plan.md
   input/
   scripts/
@@ -268,8 +276,8 @@ tasks/micro_primed_cells/
 每个脚本可单独运行，读取上一步的输出。chromVAR 与 LinkPeaks 耗时较长，先在 1 个研究的子集上调通，再在全部细胞上运行。
 
 运行方式：
-- 所有命令从仓库根目录通过 `./remote.sh` 执行。脚本开头定义 `task_dir <- "tasks/micro_primed_cells"`，所有输入输出路径都由它拼接，只有 `MICROGLIA_OBJ` 例外。
-- 长任务用 `./remote.sh bg <name> 'Rscript tasks/micro_primed_cells/scripts/<script>.R > tasks/micro_primed_cells/results/logs/<name>.log 2>&1'`，把脚本输出写入本文件夹的日志。`remote.sh` 仍会在仓库的 `results/logs/` 下留下自己的启动记录和 pid 文件，这是该工具固有的行为，不算本项目的产出。
+- 所有命令从仓库根目录通过 `./remote.sh` 执行。脚本开头定义 `task_dir <- "tasks/20261031_micro_primed_cells"`，所有输入输出路径都由它拼接，只有 `MICROGLIA_OBJ` 例外。
+- 长任务用 `./remote.sh bg -T tasks/20261031_micro_primed_cells <name> 'Rscript tasks/20261031_micro_primed_cells/scripts/<script>.R'`，用 `./remote.sh status -T tasks/20261031_micro_primed_cells <name>` 查看进度。脚本输出、启动记录和 pid 文件由 `remote.sh` 写入 `tasks/20261031_micro_primed_cells/logs/<name>.log` 和 `<name>.pid`。
 - 每个脚本显式设置线程数，不超过 16 核。
 
 ## 8. 停止并报告的情形
