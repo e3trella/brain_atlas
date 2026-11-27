@@ -1,0 +1,29 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_astro/candidate_pure_astro_wnn_seurat.rds
+parent_tables: tasks/20261109_astro_eda/results/tables
+seed: 1
+threads: 16
+cluster_col: seurat_clusters
+# Similar clusters: pseudobulk mean log-expression over the RNA variable features, Pearson correlation
+n_neighbours: 2                 # pairwise DE of each cluster against its n most correlated clusters
+pair_padj: 0.05
+pair_logfc: 0.25
+pair_n_top: 30                  # genes per direction kept for each pair
+# Within-dataset disease vs Healthy comparison of per-sample cluster proportions
+min_cells_sample: 50
+min_samples_group: 3
+# Gene sets for AddModuleScore. Commonly used marker genes, not a curated published signature; edit as needed
+gene_sets:
+  Astro_homeostatic: [SLC1A2, SLC1A3, GLUL, ALDH1L1, GJA1, SLC4A4, ALDOC, GRM3]
+  GFAP_high: [GFAP, CD44, CRYAB, ID3, AQP4, VIM]
+  Pan_reactive: [SERPINA3, CHI3L1, OSMR, CD44, VIM, TIMP1, CP, S100A10, C3]
+  Interferon: [IFIT1, IFIT3, ISG15, MX1, STAT1, IFI6, IFITM3]
+  Heat_shock: [HSPA1A, HSPA1B, DNAJB1, HSPH1, HSP90AA1, HSPB1]
+  Metallothionein: [MT1E, MT1F, MT1G, MT1M, MT1X, MT2A, MT3]
+  Cycling: [MKI67, TOP2A, CENPF]
+  Neuron: [SNAP25, SYT1, RBFOX3, STMN2, GAD1, GAD2, SLC17A7]
+  Oligo: [MBP, PLP1, MOBP, ST18, MOG, CNP, CLDN11]
+  OPC: [PDGFRA, OLIG2, CSPG4, PCDH15]
+  Microglia: [CX3CR1, P2RY12, CSF1R, C1QB, PTPRC]
+  Vascular: [CLDN5, FLT1, PDGFRB, RGS5, VWF]
+# Fraction of cells per cluster whose contaminant score exceeds this quantile of the score among all cells
+contam_quantile: 0.99

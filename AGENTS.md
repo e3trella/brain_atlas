@@ -16,23 +16,16 @@ When I propose a specific approach during a discussion, do not carry it out righ
 
 ## Environment
 
-- The repository lives on a remote compute cluster. The local working directory is an sshfs mount of it.
-- Use local file tools only to read and edit code and text files, and to view image files, such as PNG or PDF plots. Run every command on the cluster through `./remote.sh`. Never call `ssh`, `scp`, or `rsync` directly, and never run `python`, `Rscript`, `git`, or other programs locally inside the mount.
-  - Commands always run at the repository root, whatever the local cwd. Write every path in commands and scripts relative to the root, for example `data/...` for inputs and `tasks/<task>/...` for outputs. The examples assume the local cwd is the repository root. If it is not, call the script by its actual path.
-  - Short commands: `./remote.sh run '<command>'`
-  - Long jobs: `./remote.sh bg -T <task_dir> <name> '<command>'`, logged to `<task_dir>/logs/<name>.log`. `-T` is required and must come right after the subcommand. `<task_dir>` is the existing task or subtask folder the job belongs to, for example `./remote.sh bg -T tasks/20261105_umap umap 'uv run --no-sync python tasks/20261105_umap/scripts/umap.py'`.
-  - Job progress: `./remote.sh status -T <task_dir> <name>`, with the same `-T` used to start the job. Do not restart a job that is still running.
+- Commands run at the repository root. Write every path in commands and scripts relative to the root, for example `data/...` for inputs and `tasks/<task>/...` for outputs.
 - Commands on the cluster run as root inside a Docker container. Keep all operations inside the repository and never modify the container environment or files outside the repository.
 - Set thread counts explicitly in every job, for example `OMP_NUM_THREADS`, `n_jobs`, or `future::plan()`. Use at most 16 cores.
 - The user also edits code directly on the cluster, especially plotting code. Re-read a file immediately before editing it.
-- Use `./remote.sh bg -T <task_dir>` for any command expected to run longer than about two minutes, including anything that loads a full dataset.
 
 ## Repository Layout
 
 ```
 <repo>/
 ├── AGENTS.md / CLAUDE.md       project-wide agent rules
-├── remote.sh                   the only way to run commands on the cluster
 ├── data/                       input data, read-only
 ├── src/                        functions reused across tasks, e.g. io.R, utils.py
 └── tasks/
@@ -41,7 +34,7 @@ When I propose a specific approach during a discussion, do not carry it out righ
         ├── config.yaml         all parameters of the task
         ├── scripts/            task-specific scripts
         ├── results/            all outputs of the task
-        ├── logs/               background job logs, written by remote.sh
+        ├── logs/               background job logs
         └── YYYYMMDD_xxxxxx/    subtask with the same structure; may read its parent's results/
 ```
 
@@ -59,20 +52,21 @@ Work before 2026-11-05 used a different layout. Leave it in place.
 
 ## Data
 
-- Never open files under `data/` or large binary files anywhere in the repository with local tools. This includes `*.h5ad`, `*.h5`, `*.rds`, `*.qs`, `*.loom`, `*.mtx`, `*.tsv.gz`, and `*fragments*`.
-- To learn the structure of a dataset, run a command on the cluster that prints only a summary, such as dimensions, metadata columns, or label values. Never print expression matrices or full tables.
+- Never read files under `data/` or large binary files anywhere in the repository directly. This includes `*.h5ad`, `*.h5`, `*.rds`, `*.qs`, `*.loom`, `*.mtx`, `*.tsv.gz`, and `*fragments*`.
+- To learn the structure of a dataset, run a command that prints only a summary, such as dimensions, metadata columns, or label values. Never print expression matrices or full tables.
 - `data/` is read-only. Everything else may be edited, except as limited for `src/` above.
 - Scripts write all outputs, such as processed data, plots, and tables, to their own task's `results/` and may overwrite only their own outputs there. Do not delete or move existing files, or overwrite files produced by other scripts or tasks, without explicit approval.
+- Sample sheet: `data/metadata/2026-11-11_brain_atlas.xlsx`, sheet 1, rows with `Enrollment == Y`. Its `DONOR_ID` is the sample ID and equals `batch` in the Seurat objects. It is not an individual ID: one person can have several samples.
 
 ## R
 
-- Run R scripts with `Rscript`, for example `./remote.sh run 'Rscript tasks/<task>/scripts/example.R'`. Load shared code with `source("src/io.R")`. Use the default R installation; the project does not use `.Rprofile` or renv.
+- Run R scripts with `Rscript`, for example `Rscript tasks/<task>/scripts/example.R`. Load shared code with `source("src/io.R")`. Use the default R installation; the project does not use `.Rprofile` or renv.
 - Use Seurat v5 APIs, for example `Seurat::GetAssayData(layer = "counts")` rather than the deprecated `slot = "counts"`.
 - When working with Seurat objects, complete the task from `obj@meta.data` where possible, for example filtering samples there, instead of subsetting or rebuilding the object.
 
 ## Python
 
-- Run Python only through `uv run --no-sync`, for example `./remote.sh run 'uv run --no-sync python tasks/<task>/scripts/example.py'`. The `--no-sync` flag prevents uv from modifying or rebuilding the environment. `remote.sh` puts the repository root on `PYTHONPATH`, so scripts can `from src.utils import ...`.
+- Run Python only through `uv run --no-sync`, for example `uv run --no-sync python tasks/<task>/scripts/example.py`. The `--no-sync` flag prevents uv from modifying or rebuilding the environment. Scripts import shared code as `from src.utils import ...`, which needs the repository root on `PYTHONPATH`.
 - The project `.venv` is a symbolic link to an environment stored elsewhere. Never delete, recreate, replace, or relink `.venv` or its target.
 
 ## Dependencies
@@ -82,4 +76,4 @@ Work before 2026-11-05 used a different layout. Leave it in place.
 
 ## Git
 
-- Run only read-only git commands through `./remote.sh`, such as `git status`, `git diff`, and `git log`. Never run git commands that change the working tree, the index, or history.
+- Run only read-only git commands, such as `git status`, `git diff`, and `git log`. Never run git commands that change the working tree, the index, or history.

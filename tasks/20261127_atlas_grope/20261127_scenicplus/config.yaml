@@ -1,0 +1,19 @@
+python: /root/venvs/scenicplus/bin/python      # SCENIC+ environment (Python 3.11.8, scenicplus 1.0a2)
+# Inputs from the parent task (MIDAS batch-corrected data of the 52,092 sampled cells)
+sub_atac: tasks/20261127_atlas_grope/results/sub_atac.h5ad
+sub_rna: tasks/20261127_atlas_grope/results/sub_rna.h5ad
+da_marker_peaks: tasks/20261127_atlas_grope/results/tables/da_marker_peaks.csv.gz
+label_col: supercluster_consensus
+exclude: [Miscellaneous, Splatter]   # no marker peaks in the parent DA
+n_per_cluster: 500                   # further downsampling from the parent's 2,000 per cluster
+seed: 1
+threads: 16
+# pycisTopic
+n_topics: [30, 40, 50, 60]           # one LDA model per value, run in parallel (one CPU each)
+n_iter: 150
+ntop_regions: 3000                   # Topics_top_3k region sets
+max_dar_per_cluster: 3000            # DAR region sets: top marker peaks by log2fc per cluster
+# SCENIC+ databases
+ctx_db: external_tools/scenicplus_db/hg38_screen_v10_clust.regions_vs_motifs.rankings.feather
+dem_db: external_tools/scenicplus_db/hg38_screen_v10_clust.regions_vs_motifs.scores.feather
+motif_annotations: external_tools/pyscenic/ref/motifs-v10nr_clust-nr.hgnc-m0.001-o0.0.tbl

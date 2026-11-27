@@ -1,0 +1,67 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_astro/candidate_pure_astro_wnn_seurat.rds
+parent_tables: tasks/20261109_astro_eda/results/tables
+seed: 1
+threads_wnn: 7            # per branch job; two branch jobs + the split check stay within 16 cores
+threads_check: 2
+# Region branches, defined per sample from RL_2
+region_col: RL_2
+branches:
+  Tel: Cerebrum           # cortex, cerebral white matter, basal nuclei, hippocampal and parahippocampal
+  Mid: Brainstem          # midbrain only
+# Global clusters merged before use as reference labels (Mike, 2026-11-09)
+global_cluster_col: seurat_clusters
+global_merge: {"0": "0_8", "8": "0_8"}
+# Regional identity genes for the split check
+region_genes:
+  Tel: [FOXG1, LHX2, EMX2]
+  Mid: [EN1, EN2, OTX2, IRX2, IRX3]
+# WNN parameters, identical to code/notebooks/02_wnn_seurat.r
+wnn:
+  n_pcs: 50
+  rna_dims: [1, 30]
+  lsi_dims: [3, 30]       # re-check with each branch's DepthCor
+  nfeatures: 3000
+  top_feature_min_cutoff: q5
+  prune_snn: 0.05
+  k_nn: 20
+  cluster_algorithm: 3
+  cluster_n_start: 10
+  resolutions: [0.2, 0.3, 0.5, 0.8, 1.0]
+# Final labels (06_final_labels.R); labels come from final_level1 / final_level2 in
+# results/<branch>/evidence_res<res>/annotation_<branch>_res<res>.csv
+final_resolution: {Tel: "0.5", Mid: "0.5"}   # Mike, 2026-11-09
+branch_merge:
+  # Mike, 2026-11-09 (Tel 0/4/6) and 2026-11-10 (Tel 1, Mid 0/1/2, Mid 3/5)
+  Tel: {"0": "0_1_4_6", "1": "0_1_4_6", "4": "0_1_4_6", "6": "0_1_4_6"}
+  Mid: {"0": "0_1_2", "1": "0_1_2", "2": "0_1_2", "3": "3_5", "5": "3_5"}
+# level1 vocabulary, in factor order
+level1_order: [Homeostatic, GFAP-high, Reactive, Stress, NeuronSignal, OligoSignal, Ependymal]
+# Evidence per branch (04_evidence_branch.R)
+marker_padj: 0.05
+marker_logfc: 0.25
+marker_min_pct: 0.1
+n_top_markers: 50
+min_cells_dataset_cluster: 50
+n_neighbours: 2
+pair_n_top: 30
+min_cells_sample: 50
+min_samples_group: 3
+contam_quantile: 0.99
+single_dataset_frac: 0.8
+group_cols: [DATASET, DISEASE, RL_3, SUB_REGION_PRECISE, DATA_MODALITY, WG_TYPE, global_cluster_merged]
+gene_sets:
+  Astro_homeostatic: [SLC1A2, SLC1A3, GLUL, ALDH1L1, GJA1, SLC4A4, ALDOC, GRM3]
+  GFAP_high: [GFAP, CD44, CRYAB, ID3, AQP4, VIM]
+  Pan_reactive: [SERPINA3, CHI3L1, OSMR, CD44, VIM, TIMP1, CP, S100A10, C3]
+  Interferon: [IFIT1, IFIT3, ISG15, MX1, STAT1, IFI6, IFITM3]
+  Heat_shock: [HSPA1A, HSPA1B, DNAJB1, HSPH1, HSP90AA1, HSPB1]
+  Immediate_early: [FOS, FOSB, JUN, JUNB, EGR1, NR4A1, NR4A3, ATF3]
+  Metallothionein: [MT1E, MT1F, MT1G, MT1M, MT1X, MT2A, MT3]
+  Cycling: [MKI67, TOP2A, CENPF]
+  Neuron: [SNAP25, SYT1, RBFOX3, STMN2, GAD1, GAD2, SLC17A7]
+  Oligo: [MBP, PLP1, MOBP, ST18, MOG, CNP, CLDN11]
+  OPC: [PDGFRA, OLIG2, CSPG4, PCDH15]
+  Microglia: [CX3CR1, P2RY12, CSF1R, C1QB, PTPRC]
+  Vascular: [CLDN5, FLT1, PDGFRB, RGS5, VWF]
+  Tel_identity: [FOXG1, LHX2, EMX2]
+  Mid_identity: [EN1, EN2, OTX2, IRX2, IRX3]

@@ -1,0 +1,42 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+# Metadata used instead of obj@meta.data (one row per cell, cell names in column `cell`, same order as the object)
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+gmt: tasks/20261125_micro_UCell/microglia_signatures.gmt
+
+# Cells removed before scoring
+exclude_subtypes: [C11_IRF4_striatum]   # mg_level3
+exclude_diseases: [Huntington]          # DISEASE
+exclude_modalities: []                  # DATA_MODALITY; snATAC-only cells (MIDAS-predicted RNA) are kept
+
+# Column order of heatmap A (also the expected set of subtypes after filtering)
+subtypes: [C1_Homeo_CX3CR1, C0_Homeo_LowFeature, C9_Homeo_PCDH9, C10_Homeo_GPR183, C6_Stress_HSP,
+           C3_Inflam_TMEM163, C7_Inflam_IL1B, C2_Lipid_GPNMB, C4_Ribo_MHC, C12_Prolif_MKI67,
+           C8_BAM_LYVE1, C5_T_NK_CD8]
+# Subtypes shown in the heatmap but not used for the row z-score (their z is computed with the mean and SD
+# of the zscore_subtypes). [] = all subtypes enter the z-score.
+zscore_exclude: [C8_BAM_LYVE1, C5_T_NK_CD8]
+
+# Genes removed from the matrix before ranking: Poisson-noise genes (mean count 1, ~63% non-zero in every
+# cluster and dataset) found in tasks/20261113_micro_eda
+noise_genes: [CD1C, OLIG3, RMP24P1, RLN3, MT1B, MT1IP, CLDN25, FGFBP1, GLYCAM1, SNORD4A, KCNA6, SNORA74A,
+              MIR325, HES3, KRT25, HOXC9, HOXB9, CCL11, PTPRCAP]
+
+# Old gene symbols tried for genes absent from the object (new = old)
+old_names: {ATP5F1A: ATP5A1, ATP5F1B: ATP5B, ATP5MC3: ATP5G3, CCL3L3: CCL3L1}
+
+# A gene is kept if it is non-zero in >= min_detect of the cells of at least one subtype
+min_detect: 0.01
+low_coverage: 5         # sets with fewer kept genes are flagged (asterisk in the heatmap)
+
+# UCell
+max_rank: 1000          # C0 median nFeature_RNA is ~700 (< 1500), so 1000 per the original plan
+chunk_size: 1000
+ncores: 16
+
+# Heatmap
+z_limit: 2              # colour scale -z_limit .. z_limit, values beyond are clipped
+category_order: [Identity_State, Function, Metabolism, Apoptosis]
+category_colors: {Identity_State: "#F6E7A6", Function: "#BFD9EE", Metabolism: "#D9C1A3", Apoptosis: "#F2C4CE"}
+png_dpi: 600
+qc_cor_flag: 0.3        # |Spearman rho| of score vs nFeature_RNA listed in the log
+near_zero_mean: 0.01

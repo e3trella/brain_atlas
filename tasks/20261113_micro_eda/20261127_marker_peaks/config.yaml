@@ -1,0 +1,30 @@
+# Seurat object (ATAC assay only) and the corrected cell metadata that replaces obj@meta.data
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+threads: 16
+
+# Cells removed (on the metadata; the object is not subset)
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3
+subtype_col: mg_level3
+# DATA_MODALITY levels with measured ATAC; the ATAC of the other cells (snRNA) is MIDAS-predicted
+measured_atac_modalities: [snATAC, snRNA_snATAC]
+
+# Marker genes (gene_blocks), subtype order and display names (subtypes) are read from the dotplot subtask
+dotplot_config: tasks/20261124_micro_manuscript/20261125_dotplot/config.yaml
+# Closest gene of each peak (only used by 00_inspect.R)
+peak_annot: tasks/20261116_micro_da/results/peak_annot.csv
+
+# Peak -> gene: peak overlaps the gene body (all transcripts) extended upstream_bp upstream of the TSS
+# (Signac GeneActivity convention); a peak can belong to several genes
+upstream_bp: 2000
+tss_window_bp: 1000      # row label "TSS" if the peak centre is within this distance of the outermost TSS
+
+# Peaks shown: open in >= min_pct of the cells of at least one subtype; per gene at most max_peaks_per_gene,
+# those with the highest maximum over subtypes (the ranking does not use the subtype the gene marks)
+min_pct: 0.05
+max_peaks_per_gene: 5
+
+# Plot 01: columns (subtypes) ordered by hierarchical clustering of the shown fractions (pheatmap defaults); rows unchanged
+col_dist: euclidean      # stats::dist method
+col_linkage: complete    # stats::hclust method

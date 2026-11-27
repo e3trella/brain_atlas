@@ -1,0 +1,23 @@
+cell_meta: tasks/20261109_astro_eda/results/cell_meta.rds      # cell -> batch (all 211,802 cells of the candidate object)
+cell_labels: tasks/20261109_astro_eda/20261109_annot_by_region/results/final/cell_labels.rds
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx        # rows with Enrollment == Y; DONOR_ID = batch
+# Complete corrected meta.data, next to the object (00_cell_meta_sidecar.R; write access granted by Mike, 2026-11-13)
+cell_meta_sidecar: data/processed/Atlas_20260721/output/wnn/pure_astro/candidate_pure_astro_wnn_seurat.cell_meta_20261113.rds
+# Microglia + T object: same kind of table (00a_imm_meta_extract.R, 00b_cell_meta_sidecar_imm.R; Mike, 2026-11-13)
+imm_obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+imm_cell_meta_sidecar: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+module_cols: [homeo1, reactive2, Neurotransmitter_Homeostasis3, Ion_Water_Homeostasis4, Synaptogenesis5,
+              Synaptic_Elimination6, Metabolic_Support7, BBB_Neurovascular8, Immune_Inflammatory9,
+              Gliotransmission_Calcium10, Antioxidant_Neuroprotection11, ECM_Glial_Scar12, Lipid_Cholesterol13]
+threads: 4
+label_cols: [level2, level1]
+region_cols: [REGION_L1, REGION_L2, REGION_L3]                 # REGION_L4 is not used (Mike, 2026-11-12)
+min_cells_sample: 50          # astrocytes per sample needed to enter the tests
+min_samples_group: 3          # samples per group needed for a contrast
+min_cells_label: 10           # a label is tested if it has >= min_cells_label cells
+min_samples_label: 3          #   in >= min_samples_label samples of the contrast
+covariates: [AGE, Gender]     # added in the "adj" model of the disease contrasts
+fdr: 0.05
+# By-dataset level1 comparison only (02_tests.R section 3; Mike, 2026-11-13)
+by_dataset_exclude_datasets: [Alcohol_RNA_HMG_1, HD_RNA_NC]
+by_dataset_exclude_level1: [OligoSignal, NeuronSignal, Ependymal]   # cells removed; proportions are among the remaining astrocytes

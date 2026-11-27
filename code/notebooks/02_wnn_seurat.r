@@ -134,7 +134,7 @@ obj <- FindVariableFeatures(obj, nfeatures = nfeatures)
 obj <- ScaleData(obj, features = VariableFeatures(obj))
 obj <- RunPCA(obj, npcs = n_pcs, reduction.name = "pca", verbose = FALSE)
 ElbowPlot(obj, ndims = n_pcs, reduction = "pca")
-ggsave(file.path(out_dir, "rna_elbow.pdf"), width = 5, height = 4)
+# ggsave(file.path(out_dir, "rna_elbow.pdf"), width = 5, height = 4)
 
 ## ---------------- ATAC 降维 ----------------
 cat("[4/6] ATAC 降维：RunTFIDF / FindTopFeatures / RunSVD ...\n")
@@ -150,7 +150,7 @@ obj <- FindTopFeatures(obj, min.cutoff = top_feature_min_cutoff)
 obj <- RunSVD(obj, n = n_pcs, reduction.name = "lsi")
 
 DepthCor(obj, reduction = "lsi", n = n_pcs)
-ggsave(file.path(out_dir, "lsi_depthcor.pdf"), width = 6, height = 4)
+# ggsave(file.path(out_dir, "lsi_depthcor.pdf"), width = 6, height = 4)
 
 ## ---------------- 单模态 UMAP，用于对照 ----------------
 cat("[5/6] 单模态 UMAP (RNA 与 ATAC) ...\n")

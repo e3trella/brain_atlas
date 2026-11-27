@@ -1,0 +1,61 @@
+metadata: data/metadata/2026-11-11_brain_atlas.xlsx
+sheet: Sheet1
+enroll_col: Enrollment
+enroll_value: "Y"
+source_col: SUB_REGION_PRECISE
+
+# SUB_REGION_PRECISE -> REGION_L3 and REGION_L4 (cleaned English name of the original location, record only)
+regions:
+  - {source: "DLPFC(背外侧_BA9/46)",                      L3: Prefrontal cortex,              L4: Dorsolateral prefrontal cortex (BA9/46)}
+  - {source: "前额叶皮层 (PFC)",                           L3: Prefrontal cortex,              L4: "Prefrontal cortex, unspecified"}
+  - {source: "Frontopolar cortex(BA10)",                   L3: Prefrontal cortex,              L4: Frontopolar cortex (BA10)}
+  - {source: "mPFC(内侧面)",                               L3: Prefrontal cortex,              L4: Medial prefrontal cortex}
+  - {source: "VLPFC(腹外侧)",                              L3: Prefrontal cortex,              L4: Ventrolateral prefrontal cortex}
+  - {source: "MCX(初级运动皮层)",                          L3: Motor cortex,                   L4: Primary motor cortex}
+  - {source: "Motor-premotor（前运动皮层）",               L3: Motor cortex,                   L4: Motor-premotor cortex}
+  - {source: "somatosensory cortex",                       L3: Somatosensory cortex,           L4: Somatosensory cortex}
+  - {source: "颞顶交界区",                                 L3: Posterior parietal cortex,       L4: Temporoparietal junction}
+  - {source: "Posterosuperior (dorsal) parietal cortex",   L3: Posterior parietal cortex,       L4: Posterosuperior (dorsal) parietal cortex}
+  - {source: "颞叶皮层",                                   L3: Temporal cortex,                L4: "Temporal cortex, unspecified"}
+  - {source: "枕叶皮层",                                   L3: Occipital cortex,               L4: "Occipital cortex, unspecified"}
+  - {source: "ACC(前扣带回)",                              L3: Cingulate cortex,               L4: Anterior cingulate cortex}
+  - {source: "Cingulate Cortex",                           L3: Cingulate cortex,               L4: "Cingulate cortex, unspecified"}
+  - {source: "Frontal agranular insular cortex",           L3: Insular cortex,                 L4: Frontal agranular insular cortex}
+  - {source: "Entorhinal Cortex",                          L3: Entorhinal cortex,              L4: Entorhinal cortex}
+  - {source: "Hippocampus",                                L3: Hippocampus,                    L4: Hippocampus}
+  - {source: "CWM/WM（大脑白质）",                         L3: Cerebral white matter,          L4: Cerebral white matter}
+  - {source: "Caudate Nucleus",                            L3: Dorsal striatum,                L4: Caudate nucleus}
+  - {source: "壳核 (Putamen)",                             L3: Dorsal striatum,                L4: Putamen}
+  - {source: "Nucleus Accumbens",                          L3: Ventral striatum,               L4: Nucleus accumbens}
+  - {source: "黑质 (SNpc)",                                L3: Substantia nigra,               L4: Substantia nigra pars compacta}
+  - {source: "Ventral sections of midbrain",               L3: "Ventral midbrain, unspecified", L4: "Ventral midbrain, unspecified"}
+  - {source: "choroidplexus",                              L3: Choroid plexus,                 L4: Choroid plexus}
+
+# REGION_L3 -> REGION_L2 (structure type)
+l3_to_l2:
+  Prefrontal cortex: Neocortex
+  Motor cortex: Neocortex
+  Somatosensory cortex: Neocortex
+  Posterior parietal cortex: Neocortex
+  Temporal cortex: Neocortex
+  Occipital cortex: Neocortex
+  Cingulate cortex: Mesocortex
+  Insular cortex: Mesocortex
+  Entorhinal cortex: Allocortex
+  Hippocampus: Allocortex
+  Cerebral white matter: Cerebral white matter
+  Dorsal striatum: Striatum
+  Ventral striatum: Striatum
+  Substantia nigra: Ventral midbrain
+  "Ventral midbrain, unspecified": Ventral midbrain
+  Choroid plexus: Choroid plexus
+
+# REGION_L2 -> REGION_L1 (developmental division)
+l2_to_l1:
+  Neocortex: Pallium
+  Mesocortex: Pallium
+  Allocortex: Pallium
+  Cerebral white matter: Pallium
+  Striatum: Subpallium
+  Ventral midbrain: Mesencephalon
+  Choroid plexus: Choroid plexus

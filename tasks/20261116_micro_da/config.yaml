@@ -1,0 +1,20 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+# Metadata used instead of obj@meta.data (one row per cell, cell names in column `cell`)
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+threads: 16
+sample_col: batch
+dataset_col: DATASET
+disease_col: DISEASE
+control: Healthy
+set_col: mg_level1          # subsets compared separately, in addition to "All" (all cells of the object)
+extra_sets:                 # further subsets: cells with `value` in metadata column `col`; the set is named after `value`
+  - {col: mg_level2, value: Homeostatic}
+min_cells: 50              # minimum cells in the disease group and in the Healthy group of a comparison
+min_pct: 0.05               # a peak is tested if it is open in at least this fraction of cells in either group
+pseudo: 0.01                # added to both fractions for log2fc
+padj: 0.05                  # significant: padj < padj and |log2fc| >= log2fc
+log2fc: 0.5
+# Subtype DA (04, 05): each level of subtype_col against all other cells, after removing subtype_exclude
+subtype_col: mg_level3
+subtype_exclude: [C5_T_NK_CD8]
+n_top_peaks: 8              # per subtype, shown in the heatmap

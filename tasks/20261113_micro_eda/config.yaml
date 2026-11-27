@@ -1,0 +1,34 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+# Metadata used instead of obj@meta.data (one row per cell, cell names in column `cell`)
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+seed: 1
+threads: 16
+cluster_col: seurat_clusters          # WNN FindClusters, resolution 0.5; 1:1 with mg_level3
+region_col: REGION_L2
+group_cols: [DATASET, DISEASE, REGION_L2, DATA_MODALITY, WG_TYPE, Gender, midas_leiden]
+# Covariates shown as split panels on the WNN UMAP
+umap_cols: [DATASET, DISEASE, REGION_L2, DATA_MODALITY, WG_TYPE, Gender, AGE_GROUP, mg_level2, mg_level3]
+sample_col: batch
+# RNA markers: presto wilcoxon on the log-normalised data layer, cluster vs all other cells
+marker_padj: 0.05
+marker_logfc: 0.25
+marker_min_pct: 0.1
+n_top_markers: 50                      # per cluster, ranked by AUC; used for the per-dataset consistency check
+min_cells_dataset_cluster: 50          # minimum cells of a cluster (and outside it) within a dataset for the consistency check
+# ATAC: per-cluster fraction of cells with the peak open
+da_min_pct: 0.1
+n_top_peaks: 200
+canonical_genes:
+  Microglia_core: [P2RY12, CX3CR1, TMEM119, CSF1R, AIF1, C1QA, C1QB, ITGAM, PTPRC, SPI1]
+  Homeostatic: [SALL1, P2RY13, GPR34, SELPLG, PCDH9, GPR183]
+  DAM_lipid: [APOE, TREM2, GPNMB, SPP1, LPL, CD9, LGALS3, CD68]
+  Inflam_stress: [IL1B, CCL3, CCL4, TNF, NFKB1, TMEM163, HSPA1A, HSPA1B, FOS, JUN]
+  MHC_IFN: [HLA-DRA, CD74, IFIT3, ISG15]
+  Prolif: [MKI67, TOP2A]
+  BAM: [LYVE1, MRC1, CD163, F13A1]
+  T_NK: [CD3E, CD2, CD8A, NKG7, IL7R]
+  Neuron: [SNAP25, SYT1, RBFOX3]
+  Astro: [GFAP, AQP4, SLC1A2]
+  Oligo: [MBP, PLP1, ST18]
+  OPC: [PDGFRA, VCAN]
+  Vascular: [CLDN5, FLT1, PDGFRB]

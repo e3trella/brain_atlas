@@ -1,0 +1,23 @@
+# Cell metadata of the immune object (one row per cell)
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+
+# Cells removed before any counting
+exclude_subtypes: [C11_IRF4_striatum]   # mg_level3
+exclude_diseases: [Huntington]          # DISEASE
+
+# mg_level3 subtype that holds the T cells. It is fitted in its own model (T cells vs all other immune
+# cells) and removed from the microglia/BAM model.
+t_subtype: C5_T_NK_CD8
+
+control: Healthy
+untested_diseases: [Alcohol, PTSD]      # not compared with Healthy (too few samples / no paired Healthy)
+
+min_cells_per_sample: 50    # a sample is kept if it has >= this many cells in the model's cell population
+min_samples_per_arm: 3      # a comparison is fitted if both Healthy and disease have >= this many samples
+
+# sccomp
+inference_method: pathfinder   # hmc fails with the (1 | DATASET) random effect in sccomp 2.2.0
+logit_fold_change: 0.1      # sccomp_test(test_composition_above_logit_fold_change)
+fdr: 0.05
+seed: 1
+threads: 16

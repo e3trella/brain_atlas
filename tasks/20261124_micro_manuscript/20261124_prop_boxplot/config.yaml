@@ -1,0 +1,70 @@
+# Cell metadata of the immune object (one row per cell; same cells and order as the Seurat object, checked in
+# tasks/20261113_micro_eda). Used instead of obj@meta.data, which has errors; the object itself is not needed.
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+
+# Cells removed before counting
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3
+
+control: Healthy
+# Subtype whose proportion is taken among all immune cells. All other subtypes are taken among
+# microglia + BAM (this subtype removed), as in tasks/20261124_micro_sccomp.
+t_subtype: C5_T_NK_CD8
+min_cells_per_sample: 50    # a sample is kept if its denominator population has >= this many cells
+
+# Healthy samples are split by AGE_GROUP (AGE_GROUP -> x-axis group, shown in this order)
+healthy_age_groups:
+  Child: "Healthy 0–19"
+  Adolescent: "Healthy 0–19"
+  YoungAdult: "Healthy 20–39"
+  MiddleAdult: "Healthy 40–59"
+  OlderAdult: "Healthy ≥60"
+healthy_ref: "Healthy ≥60"  # dashed line: median proportion of this group
+# x-axis order used by plot_prop(x_order = "fixed"); the default orders diseases by median in each panel
+group_order: ["Healthy 0–19", "Healthy 20–39", "Healthy 40–59", "Healthy ≥60",
+              ASD, PTSD, MDD, COVID-19, Drug, ALS, MS, FTLD, AD, PD]
+
+# mg_level3 -> [panel title, marker gene in italics ("" = none)]; also the panel order of the combined figure
+subtypes:
+  C1_Homeo_CX3CR1: [C1 Homeostatic, CX3CR1]
+  C0_Homeo_LowFeature: [C0 Homeostatic low-feature, ""]
+  C9_Homeo_PCDH9: [C9 Homeostatic, PCDH9]
+  C10_Homeo_GPR183: [C10 Homeostatic, GPR183]
+  C6_Stress_HSP: [C6 Stress HSP, ""]
+  C3_Inflam_TMEM163: [C3 Inflammatory, TMEM163]
+  C7_Inflam_IL1B: [C7 Inflammatory, IL1B]
+  C2_Lipid_GPNMB: [C2 Lipid-associated, GPNMB]
+  C4_Ribo_MHC: [C4 Ribosomal MHC, ""]
+  C12_Prolif_MKI67: [C12 Proliferating, MKI67]
+  C8_BAM_LYVE1: [C8 BAM, LYVE1]
+  C5_T_NK_CD8: [C5 T/NK CD8, ""]
+
+# Shared manuscript palette (copy of ../CLAUDE.md, reassigned 2026-11-25)
+disease_colors:
+  Healthy: "#8C8C8C"
+  AD: "#CC6677"
+  PD: "#882255"
+  FTLD: "#AA4499"
+  ALS: "#6699CC"
+  MS: "#88CCEE"
+  ASD: "#117733"
+  PTSD: "#999933"
+  MDD: "#44AA99"
+  COVID-19: "#DDCC77"
+  Drug: "#E69F00"
+  Huntington: "#332288"
+  Alcohol: "#661100"
+healthy_age_colors:
+  "Healthy 0–19": "#D4D4D4"
+  "Healthy 20–39": "#AFAFAF"
+  "Healthy 40–59": "#808080"
+  "Healthy ≥60": "#525252"
+
+# Figure
+font: Nimbus Sans           # Helvetica-metric clone; Arial/Helvetica are not installed on the cluster
+single_size_mm: [89, 62]    # width, height of one-subtype figures
+y_breaks: [0, 0.01, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1]   # y axis is square-root scaled in all panels
+combined_ncol: 3
+combined_size_mm: [183, 232]
+png_dpi: 600
+seed: 1                     # point jitter

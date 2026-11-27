@@ -1,9 +1,9 @@
 import scanpy as sc
 import sys
-sys.path.append("./code")
-from src.py import plot_utils
+sys.path.append("./code/src")
+from py import plot_utils
 
-adata = sc.read_h5ad("data/processed/Atlas_20260721/output/rna_midas_epoch2000.h5ad")
+adata = sc.read_h5ad("data/processed/Atlas_20260721/output/rna/rna_midas_epoch2000.h5ad")
 
 # batch effect evaluation
 

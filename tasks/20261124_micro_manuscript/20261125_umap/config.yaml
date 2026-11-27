@@ -1,0 +1,69 @@
+# Seurat object (only the wnn.umap embedding is used) and the corrected cell metadata that replaces obj@meta.data
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+reduction: wnn.umap
+
+# Cells removed before plotting
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3
+
+# mg_level3 -> [display name, marker gene in italics ("" = none)]; same names as ../20261124_prop_boxplot
+subtypes:
+  C1_Homeo_CX3CR1: [C1 Homeostatic, CX3CR1]
+  C0_Homeo_LowFeature: [C0 Homeostatic low-feature, ""]
+  C9_Homeo_PCDH9: [C9 Homeostatic, PCDH9]
+  C10_Homeo_GPR183: [C10 Homeostatic, GPR183]
+  C6_Stress_HSP: [C6 Stress HSP, ""]
+  C3_Inflam_TMEM163: [C3 Inflammatory, TMEM163]
+  C7_Inflam_IL1B: [C7 Inflammatory, IL1B]
+  C2_Lipid_GPNMB: [C2 Lipid-associated, GPNMB]
+  C4_Ribo_MHC: [C4 Ribosomal MHC, ""]
+  C12_Prolif_MKI67: [C12 Proliferating, MKI67]
+  C8_BAM_LYVE1: [C8 BAM, LYVE1]
+  C5_T_NK_CD8: [C5 T/NK CD8, ""]
+
+# Legend groups (heading -> subtypes, in legend order). Decided 2026-11-25 (Mike).
+legend_groups:
+  Homeostatic: [C1_Homeo_CX3CR1, C0_Homeo_LowFeature, C9_Homeo_PCDH9, C10_Homeo_GPR183]
+  Inflammatory: [C3_Inflam_TMEM163, C7_Inflam_IL1B]
+  Other states: [C6_Stress_HSP, C2_Lipid_GPNMB, C4_Ribo_MHC, C12_Prolif_MKI67]
+  Non-microglia: [C8_BAM_LYVE1, C5_T_NK_CD8]
+
+# Shared manuscript subtype palette (copy of ../CLAUDE.md, decided 2026-11-25). Paul Tol colours (same family as the disease palette in
+# ../CLAUDE.md, none identical to a disease colour); hue by state: homeostatic cool blue–cyan–mint, inflammatory
+# warm red–orange, other states yellow / purple / pear / pink, non-microglia green and brown.
+subtype_colors:
+  C1_Homeo_CX3CR1: "#4477AA"
+  C0_Homeo_LowFeature: "#BBCCEE"
+  C9_Homeo_PCDH9: "#99DDFF"
+  C10_Homeo_GPR183: "#44BB99"
+  C3_Inflam_TMEM163: "#EE8866"
+  C7_Inflam_IL1B: "#BB5566"
+  C6_Stress_HSP: "#EECC66"
+  C2_Lipid_GPNMB: "#9970AB"
+  C4_Ribo_MHC: "#BBCC33"
+  C12_Prolif_MKI67: "#FFAABB"
+  C8_BAM_LYVE1: "#66A061"
+  C5_T_NK_CD8: "#AA7744"
+
+# Shared manuscript disease palette (copy of ../CLAUDE.md), used only for the palette preview
+disease_colors:
+  Healthy: "#8C8C8C"
+  AD: "#CC6677"
+  PD: "#882255"
+  FTLD: "#AA4499"
+  ALS: "#6699CC"
+  MS: "#88CCEE"
+  ASD: "#117733"
+  PTSD: "#999933"
+  MDD: "#44AA99"
+  COVID-19: "#DDCC77"
+  Drug: "#E69F00"
+
+# Figure
+cell_label: Immune cells    # shown as "<cell_label> (n = <cells>)"
+font: Nimbus Sans           # Helvetica-metric clone; Arial/Helvetica are not installed on the cluster
+size_mm: [120, 50]         # width, height of the figure (UMAP + legend)
+png_dpi: 600
+raster_dpi: 600             # point layer of the PDF
+seed: 1                     # random drawing order of the cells

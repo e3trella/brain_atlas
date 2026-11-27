@@ -1,0 +1,28 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+# Metadata used instead of obj@meta.data (one row per cell, cell names in column `cell`)
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+threads: 16
+sample_col: batch
+dataset_col: DATASET
+region_col: REGION_L1
+# Cell filter
+subtype_col: mg_level2
+subtype: Homeostatic
+disease_col: DISEASE
+disease_keep: [Healthy]
+wg_col: WG_TYPE
+wg_exclude: [White Matter]            # "MIX" (PD_RNA_Brain) is kept
+modality_col: DATA_MODALITY
+modality_exclude: [snATAC]            # RNA of snATAC-only cells is a MIDAS prediction
+# Comparison: logFC = regions[1] - regions[2]
+regions: [Pallium, Mesencephalon]
+min_cells: 20                         # minimum Homeostatic cells of a sample to be used as a pseudobulk
+# Its raw objects have as few as 10,540 genes; with it only 8,328 genes are present in every sample, without it 12,826
+dataset_exclude: [AD_RNA_NC_1]        # 4 Healthy Pallium samples
+min_ds_samples: 3                    # minimum used samples of a dataset for the dataset-level means
+fdr: 0.05                            # significant: FDR < fdr and |logFC| >= logfc
+logfc: 1
+n_top: 25                             # genes per direction in the heatmap, labelled genes per direction in the volcano
+# Genes with Poisson(1) noise counts in every cell (tasks/20261113_micro_eda, finding of 2026-11-16); not tested
+exclude_genes: [CD1C, OLIG3, RMP24P1, RLN3, MT1B, MT1IP, CLDN25, FGFBP1, GLYCAM1, SNORD4A, KCNA6, SNORA74A, MIR325,
+                HES3, KRT25, HOXC9, HOXB9, CCL11, PTPRCAP]

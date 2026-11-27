@@ -1,0 +1,101 @@
+# Seurat object (RNA "data" layer only) and the corrected cell metadata that replaces obj@meta.data
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+assay: RNA
+
+# Cells removed (on the metadata; the object is not subset)
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3
+
+# Poisson-noise genes (tasks/20261113_micro_eda, check_cluster0_markers): left out of the marker search
+noise_genes: [CD1C, OLIG3, RMP24P1, RLN3, MT1B, MT1IP, CLDN25, FGFBP1, GLYCAM1, SNORD4A, KCNA6, SNORA74A,
+              MIR325, HES3, KRT25, HOXC9, HOXB9, CCL11, PTPRCAP]
+
+# Marker statistics (01_compute.R)
+min_cells_dataset: 20   # a dataset enters the consistency check of a subtype if it has >= this many cells in and outside it
+
+# mg_level3 -> [display name, marker gene in italics ("" = none)]; same names as ../20261125_umap
+subtypes:
+  C1_Homeo_CX3CR1: [C1 Homeostatic, CX3CR1]
+  C0_Homeo_LowFeature: [C0 Homeostatic low-feature, ""]
+  C9_Homeo_PCDH9: [C9 Homeostatic, PCDH9]
+  C10_Homeo_GPR183: [C10 Homeostatic, GPR183]
+  C6_Stress_HSP: [C6 Stress HSP, ""]
+  C3_Inflam_TMEM163: [C3 Inflammatory, TMEM163]
+  C7_Inflam_IL1B: [C7 Inflammatory, IL1B]
+  C2_Lipid_GPNMB: [C2 Lipid-associated, GPNMB]
+  C4_Ribo_MHC: [C4 Ribosomal MHC, ""]
+  C12_Prolif_MKI67: [C12 Proliferating, MKI67]
+  C8_BAM_LYVE1: [C8 BAM, LYVE1]
+  C5_T_NK_CD8: [C5 T/NK CD8, ""]
+
+# Genes of Mike's draft DotPlot (all must appear in the figure)
+required_genes: [CX3CR1, P2RY12, P2RY13, PCDH9, ST18, GRID1, GPR183, FOS, EGR3, CD69, DNAJA4, HSPA6, BAG3, LPL,
+                 CD83, TMEM163, IL4R, CPEB4, CIITA, IL1B, SOCS3, HAMP, FLT1, PGK1, GPNMB, MITF, PLA2G7, RPLP1,
+                 HLA-DRA, C1QB, LAPTM5, NPIPB3, ZNG1C, IRF4, MKI67, TOP2A, CENPF, F13A1, LYVE1, MRC1, CD3E, CD8A,
+                 NKG7, SKAP1]
+
+# Published markers of human brain immune cells, checked against this dataset (02_candidate_genes.R).
+# Sun 2023 Cell (doi:10.1016/j.cell.2023.08.037): microglia CSF1R/CD74/C3; BAM MRC1/CD163/LYVE1; T cells CD3E/CD3G;
+# MG0 homeostatic P2RY12/CX3CR1; MG2 inflammatory I CPEB4/TMEM163/IL4R (+ LIMK2, NIBAN1 = FAM129A);
+# MG8 inflammatory II LRRK2/SPON1/FOXP1; MG10 inflammatory III IL1B/CCL3/RELB; MG4 lipid PPARG/APOE/ABCA1/TREM2;
+# MG3 ribosome biogenesis HLA-A/CD74/C1QB/APOE; MG6 stress (unfolded protein); MG12 cycling.
+literature_genes:
+  lineage: [PTPRC, AIF1, CSF1R, SPI1, C1QA, C1QB, C3, CD74]
+  homeostatic: [P2RY12, CX3CR1, TMEM119, P2RY13, GPR34, SELPLG, SALL1, SIGLEC8]
+  stress: [HSPA1A, HSPA1B, HSP90AA1, HSPH1, DNAJB1, HSPA6, BAG3]
+  inflam_mg2: [CPEB4, TMEM163, IL4R, LIMK2, NIBAN1, FAM129A]
+  inflam_mg8: [LRRK2, SPON1, FOXP1, GPR155, CYP27A1]
+  inflam_mg10: [IL1B, CCL3, CCL4, RELB, NFKBIA, TNF, CD83, IER3, CCL2]
+  lipid: [PPARG, APOE, ABCA1, TREM2, GPNMB, LPL, SPP1, CD9, ITGAX, APOC1, LGALS3, CD163]
+  ribo_mhc: [RPL13, RPS19, RPLP1, HLA-A, HLA-B, HLA-DRA, HLA-DRB1, FTL, TMSB4X]
+  cycling: [MKI67, TOP2A, CENPF, ASPM, BRIP1]
+  bam: [F13A1, LYVE1, MRC1, CD163, SIGLEC1, MS4A7, STAB1]
+  t_nk: [CD3E, CD3G, CD247, CD2, CD8A, NKG7, GZMK, THEMIS, SKAP1, IL7R]
+  immediate_early: [FOS, FOSB, JUN, EGR1, EGR3, CD69, GPR183]
+
+# ---- Figure ----
+# Gene blocks in plot order: subtype (mg_level3) -> genes. Required genes + additions chosen in 02_candidate_genes.R
+# (see TASK.md): HSPH1, DNAJB1 (C6), NAIP (C3), LIMK2 (C7), CYP27A1 (C2), APOE (C4), CD163 (C8).
+# The C11 genes of the draft (NPIPB3, ZNG1C, IRF4) are not shown, since C11 is excluded (Mike, 2026-11-25).
+gene_blocks:
+  C1_Homeo_CX3CR1: [CX3CR1, P2RY12, P2RY13]
+  C9_Homeo_PCDH9: [PCDH9, ST18, GRID1]
+  C10_Homeo_GPR183: [GPR183, FOS, EGR3, CD69]
+  C6_Stress_HSP: [HSPH1, DNAJB1, DNAJA4, HSPA6, BAG3, LPL, CD83]
+  C3_Inflam_TMEM163: [NAIP, CIITA, TMEM163, IL4R, CPEB4]
+  C7_Inflam_IL1B: [IL1B, SOCS3, HAMP, FLT1, PGK1, LIMK2]
+  C2_Lipid_GPNMB: [GPNMB, MITF, PLA2G7, CYP27A1]
+  C4_Ribo_MHC: [APOE, RPLP1, HLA-DRA, C1QB, LAPTM5]
+  C12_Prolif_MKI67: [MKI67, TOP2A, CENPF]
+  C8_BAM_LYVE1: [F13A1, CD163, LYVE1, MRC1]
+  C5_T_NK_CD8: [CD3E, CD8A, NKG7, SKAP1]
+
+# Shared manuscript subtype palette (copy of ../CLAUDE.md, decided 2026-11-25)
+subtype_colors:
+  C1_Homeo_CX3CR1: "#4477AA"
+  C0_Homeo_LowFeature: "#BBCCEE"
+  C9_Homeo_PCDH9: "#99DDFF"
+  C10_Homeo_GPR183: "#44BB99"
+  C3_Inflam_TMEM163: "#EE8866"
+  C7_Inflam_IL1B: "#BB5566"
+  C6_Stress_HSP: "#EECC66"
+  C2_Lipid_GPNMB: "#9970AB"
+  C4_Ribo_MHC: "#BBCC33"
+  C12_Prolif_MKI67: "#FFAABB"
+  C8_BAM_LYVE1: "#66A061"
+  C5_T_NK_CD8: "#AA7744"
+
+# Subtype display names are read from the UMAP subtask, so both figures use the same labels
+umap_config: tasks/20261124_micro_manuscript/20261125_umap/config.yaml
+
+# Colour: average expression scaled per gene across the 12 subtypes (z-score of log1p(mean expm1(data)), Seurat
+# DotPlot convention), clipped at +-scale_max. Sequential (ColorBrewer Blues, light grey start).
+scale_max: 2
+expr_colors: ["#EFEFEF", "#C6DBEF", "#6BAED6", "#2171B5", "#08306B"]
+size_breaks: [25, 50, 75, 100]   # % cells expressing
+
+font: Nimbus Sans           # Helvetica-metric clone; Arial/Helvetica are not installed on the cluster
+size_horizontal_mm: [183, 58]   # genes on x (double column)
+size_vertical_mm: [89, 165]     # genes on y (single column)
+png_dpi: 600

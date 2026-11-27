@@ -1,0 +1,31 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_astro/candidate_pure_astro_wnn_seurat.rds
+seed: 1
+threads: 16
+cluster_col: seurat_clusters          # WNN FindClusters, resolution 0.5
+group_cols: [DATASET, DISEASE, RL_3, DATA_MODALITY, WG_TYPE, Gender, midas_leiden]
+sample_col: batch
+# Age groups (years): lower bounds of left-closed intervals, the last one open-ended
+age_breaks: [0, 2, 12, 20, 40, 60]
+age_labels: [Infancy 0-1 yr, Childhood 2-11 yr, Adolescence 12-19 yr, Young adulthood 20-39 yr,
+             Middle adulthood 40-59 yr, Late adulthood >=60 yr]
+# RNA markers: presto wilcoxon on the log-normalised data layer, cluster vs all other cells
+marker_padj: 0.05
+marker_logfc: 0.25
+marker_min_pct: 0.1
+n_top_markers: 50                      # per cluster, ranked by AUC; used for the per-dataset consistency check
+min_cells_dataset_cluster: 50          # minimum cells of a cluster (and outside it) within a dataset for the consistency check
+# ATAC: per-cluster fraction of cells with the peak open
+da_min_pct: 0.1
+n_top_peaks: 200
+module_cols: [homeo1, reactive2, Neurotransmitter_Homeostasis3, Ion_Water_Homeostasis4, Synaptogenesis5,
+              Synaptic_Elimination6, Metabolic_Support7, BBB_Neurovascular8, Immune_Inflammatory9,
+              Gliotransmission_Calcium10, Antioxidant_Neuroprotection11, ECM_Glial_Scar12, Lipid_Cholesterol13]
+canonical_genes:
+  Astro_core: [GFAP, AQP4, SLC1A2, SLC1A3, ALDH1L1, GJA1, ALDOC, SLC4A4, GLUL, SOX9, NFIA]
+  Astro_reactive: [CD44, VIM, CHI3L1, SERPINA3, C3, OSMR, CRYAB, MT2A, HSPB1, S100B]
+  Astro_regional: [GRM3, WIF1, SPARCL1, ID3, ADAMTSL3, DCLK1, SMOC1, TNC, LGR6, CRYM]
+  Neuron: [SNAP25, RBFOX3, SYT1, GAD1, SLC17A7]
+  Oligo: [MBP, PLP1, MOBP, ST18]
+  OPC: [PDGFRA, VCAN]
+  Microglia: [CX3CR1, P2RY12, CSF1R]
+  Vascular: [CLDN5, FLT1, PDGFRB]

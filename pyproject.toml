@@ -8,6 +8,7 @@ dependencies = [
     "igraph>=1.0.0",
     "leidenalg>=0.12.0",
     "muon>=0.1.9",
+    "openpyxl>=3.1.5",
     "scmidas>=0.3.0",
     "tensorboard>=2.21.0",
 ]

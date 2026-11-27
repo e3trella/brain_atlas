@@ -1,0 +1,19 @@
+atac: data/processed/Atlas_20260721/output/atac/atac_midas_epoch2000.h5ad   # MIDAS batch-corrected ATAC (binary)
+rna: data/processed/Atlas_20260721/output/rna/rna_midas_epoch2000.h5ad     # MIDAS batch-corrected RNA (counts)
+atac_measured: data/processed/Atlas_20260721/merged_atac.h5ad              # only used to flag cells with measured ATAC
+annotation: data/metadata/cell_annotations_consensus95.csv.gz
+label_col: supercluster_consensus
+peak_annot: tasks/20261116_micro_da/results/peak_annot.csv                 # closest gene of the same 93,724 peaks (read-only)
+threads: 16
+seed: 1
+n_per_cluster: 2000      # cells sampled per cluster (all cells if fewer)
+min_cells: 50            # clusters with fewer cells are dropped
+# DA: each cluster against all other sampled cells, chi-square on open / closed counts
+min_pct: 0.05            # a peak is tested if open in >= this fraction of cells in the cluster or in the rest
+pseudo: 0.01             # added to both fractions for log2fc
+padj: 0.05               # marker peak: padj < padj and log2fc >= log2fc
+log2fc: 1
+# Matching DA peaks to RNA markers
+n_top_peaks: 200         # top marker peaks per cluster (by log2fc) used for gene matching
+max_distance: 50000      # a peak is assigned to its closest gene if within this distance (bp)
+n_top_genes: 100         # top RNA marker genes per cluster (Wilcoxon, by score)
