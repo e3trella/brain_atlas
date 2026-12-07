@@ -1,0 +1,36 @@
+# Seurat object (RNA counts) and the corrected cell metadata that replaces obj@meta.data
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+seed: 1
+threads: 16
+
+# Cells removed before everything (GRN and AUCell)
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3
+label_col: mg_level3
+meta_cols: [batch, DATASET, DISEASE, DATA_MODALITY, REGION_L2, mg_level1, mg_level2, mg_level3, nCount_RNA, nFeature_RNA]
+
+# GRN (GRNBoost2 + cisTarget) on these subtypes; n_per_subtype cells sampled from each (all diseases and modalities pooled)
+grn_subtypes: [C1_Homeo_CX3CR1, C2_Lipid_GPNMB, C3_Inflam_TMEM163, C6_Stress_HSP, C7_Inflam_IL1B]
+n_per_subtype: 3000
+
+# Genes: noise genes removed (tasks/20261113_micro_eda, check_cluster0_markers), then kept if detected in
+# >= min_frac_cells of the GRN cells. The same gene set is used for AUCell.
+noise_genes: [CD1C, OLIG3, RMP24P1, RLN3, MT1B, MT1IP, CLDN25, FGFBP1, GLYCAM1, SNORD4A, KCNA6, SNORA74A,
+              MIR325, HES3, KRT25, HOXC9, HOXB9, CCL11, PTPRCAP]
+min_frac_cells: 0.01
+
+# pySCENIC 0.12.1 environment and references (same files as the astrocyte run in external_tools/pyscenic/run.sh)
+pyscenic_bin: /opt/conda/envs/pyscenic/bin
+tfs: external_tools/pyscenic/ref/allTFs_hg38.txt
+rankings:
+  - external_tools/pyscenic/ref/hg38_500bp_up_100bp_down_full_tx_v10_clust.genes_vs_motifs.rankings.feather
+  - external_tools/pyscenic/ref/hg38_10kbp_up_10kbp_down_full_tx_v10_clust.genes_vs_motifs.rankings.feather
+motif_annotations: external_tools/pyscenic/ref/motifs-v10nr_clust-nr.hgnc-m0.001-o0.0.tbl
+
+# Summary (03_summary.py)
+dotplot_config: tasks/20261124_micro_manuscript/20261125_dotplot/config.yaml   # subtype order and display names
+n_top_plot: 8          # regulons per subtype (ranked by RSS) shown in the heatmap
+# 04_check.py: microglia lineage and state TFs whose regulons are printed
+check_tfs: [SPI1, IRF8, RUNX1, MAF, MAFB, MITF, TFEC, PPARG, NR1H3, CEBPA, CEBPB, NFKB1, RELB, STAT3, HSF1, ATF3,
+            SALL1, IRF7]

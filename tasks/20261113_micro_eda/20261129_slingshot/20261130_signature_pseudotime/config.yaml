@@ -1,0 +1,20 @@
+# Inputs: slingshot results of the parent task and UCell cell scores of tasks/20261125_micro_UCell
+embeddings: tasks/20261113_micro_eda/20261129_slingshot/results/embeddings.rds   # cell table (cells, clusters), UMAPs
+slingshot: tasks/20261113_micro_eda/20261129_slingshot/results/slingshot.rds
+ucell_scores: tasks/20261125_micro_UCell/results/ucell_cell_scores.rds
+embedding: rewnn_umap   # lineages L1 C1 > C2 > C3 > C6, L2 C1 > C2 > C3 > C7
+seed: 1
+threads: 4
+
+# Gene sets: all score columns of ucell_scores (Category__Name), plotted in this category order
+category_order: [Identity_State, Function, Metabolism, Apoptosis]
+
+# Each score is z-scored across the cells of the parent task, then per gene set and lineage:
+# gam(z ~ s(pseudotime, k = gam_k, bs = "cr"), weights = slingshot curve weight, method = "REML")
+gam_k: 10
+n_grid: 100   # pseudotime bins per lineage; fits are evaluated at the bin centres
+
+# Colours
+lineage_colors: ["#1F9BD7", "#E8B71A"]
+cluster_colors: {C1_Homeo_CX3CR1: "#0072B2", C2_Lipid_GPNMB: "#E69F00", C3_Inflam_TMEM163: "#009E73",
+                 C6_Stress_HSP: "#CC79A7", C7_Inflam_IL1B: "#D55E00"}   # as in the parent's plots

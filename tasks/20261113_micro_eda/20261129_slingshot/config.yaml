@@ -1,0 +1,40 @@
+# Seurat object and the corrected cell metadata that replaces obj@meta.data
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+seed: 1
+threads: 16
+
+# Cells kept: clusters (mg_level3, in this order) minus excluded diseases / subtypes
+cluster_col: mg_level3
+clusters: [C1_Homeo_CX3CR1, C2_Lipid_GPNMB, C3_Inflam_TMEM163, C6_Stress_HSP, C7_Inflam_IL1B]
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3 (not among the clusters above; kept for clarity)
+meta_cols: [batch, DATASET, DISEASE, DATA_MODALITY, REGION_L2]   # copied to the cell table
+
+# WNN recomputed on the kept cells (parameters of code/notebooks/02_wnn_seurat.r)
+nfeatures: 3000
+n_pcs: 50
+rna_dims: 30                 # PCs 1..rna_dims
+top_feature_min_cutoff: q5   # Signac FindTopFeatures
+lsi_max_dim: 30              # LSI components 1..lsi_max_dim ...
+depthcor_max: 0.5            # ... minus those with |Pearson r| with nCount_ATAC above this
+k_nn: 20
+prune_snn: 0.05
+
+# Slingshot (run on each embedding below, clusters = cluster_col)
+embeddings: [wnn_umap, rewnn_umap]   # wnn_umap: full-object wnn.umap; rewnn_umap: recomputed on the kept cells
+start_clus: C1_Homeo_CX3CR1           # no end clusters
+approx_points: 150
+
+# Plots: per-sample median pseudotime only for samples with at least this many cells on the lineage
+min_cells_sample: 20
+
+# tradeSeq: fitGAM on the lineages of each embedding, HVGs of 01_rewnn.R, no covariates
+tradeseq_embeddings: [wnn_umap, rewnn_umap]   # outputs suffixed with the embedding
+max_cells_per_cluster: 5000   # cells sampled per cluster (all cells of smaller clusters)
+nknots: 6                     # tradeSeq default; evaluateK not run
+l2fc: 0                       # tradeSeq tests: H0 |log2 fold change| <= l2fc (0 = tradeSeq default)
+inverse: generalized          # associationTest: inverse of the singular coefficient covariance (default Chol gives NA)
+padj: 0.05                    # BH, for the gene counts reported and the genes plotted
+n_heatmap_genes: 50           # per lineage, top associationTest genes by Wald statistic
+n_smoother_genes: 12          # top genes of diffEndTest / patternTest shown with plotSmoothers

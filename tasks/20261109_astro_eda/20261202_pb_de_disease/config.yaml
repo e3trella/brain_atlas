@@ -1,0 +1,18 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_astro/00_pure_astro_wnn_seurat.qs2
+cell_meta: data/processed/Atlas_20260721/output/wnn/pure_astro/00_pure_astro_wnn_seurat.cell_meta_20261201.qs2
+# Measured RNA counts (Mike, 2026-12-04): X = raw counts, cells x genes; the object's counts layer is MIDAS-reconstructed
+measured_h5ad: data/processed/Atlas_20260721/merged_rna.h5ad
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx   # sheet 1, Enrollment == Y; column batch = cell meta batch
+sample_cols: [DATASET, DISEASE, DATA_MODALITY, REGION_L1, REGION_L3, AGE, Gender]
+threads: 16
+# Pseudobulk populations: all astrocytes of a sample, and each level1 label of a sample
+pop_col: level1
+# Inclusion (Mike, 2026-12-02)
+min_cells: 20          # cells per sample x population
+min_samples: 3         # samples per group (disease, Healthy) after the cell filter
+reference: Healthy
+region_col: REGION_L3  # covariate when a dataset has > 1 region with both groups
+# DE call (Mike, 2026-12-02): edgeR QL, BH FDR within each contrast
+fdr: 0.05
+lfc: 0.5               # |log2FC|
+n_label: 10            # genes labelled per volcano panel

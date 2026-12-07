@@ -1,0 +1,21 @@
+# Cell metadata of the astrocyte object (one row per cell; read with qs2::qs_read)
+meta: data/processed/Atlas_20260721/output/wnn/pure_astro/00_pure_astro_wnn_seurat.cell_meta_20261201.qs2
+# Sample sheet: sheet 1, rows with Enrollment == Y; joined to the cells by `batch`
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx
+
+# One sccomp model per region (column astro_region), fitted separately
+regions: [Tel, Mid]
+cell_group: level1                                  # meta.data column with the cell groups
+cell_group_order: [Homeostatic, GFAP-high, Reactive] # order in tables and plots
+
+control: Healthy
+
+min_cells_per_sample: 50    # a sample is kept if it has >= this many astrocytes
+min_samples_per_arm: 3      # a comparison is fitted if both Healthy and disease have >= this many samples
+
+# sccomp
+inference_method: pathfinder   # hmc fails with the (1 | DATASET) random effect in sccomp 2.2.0 (see 20261124_micro_sccomp)
+logit_fold_change: 0.1      # sccomp_test(test_composition_above_logit_fold_change)
+fdr: 0.05
+seed: 1
+threads: 16

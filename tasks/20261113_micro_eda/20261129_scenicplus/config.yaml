@@ -1,0 +1,26 @@
+python: /root/venvs/scenicplus/bin/python      # SCENIC+ environment (Python 3.11.8, scenicplus 1.0a2), as in atlas_grope
+# Seurat object (RNA counts, ATAC counts) and the corrected cell metadata that replaces obj@meta.data
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+seed: 1
+threads: 16
+
+# Cells removed before sampling
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3
+label_col: mg_level3
+n_per_subtype: 2000                       # cells sampled per subtype (all cells if fewer); all diseases and modalities pooled
+meta_cols: [batch, DATASET, DISEASE, DATA_MODALITY, REGION_L2, mg_level1, mg_level2, mg_level3, nCount_RNA, nCount_ATAC]
+
+# Subtype order and display names
+dotplot_config: tasks/20261124_micro_manuscript/20261125_dotplot/config.yaml
+
+# pycisTopic
+n_topics: [20, 30, 40, 50]   # one LDA model per value, run in parallel (one CPU each)
+n_iter: 150
+ntop_regions: 3000           # Topics_top_3k region sets
+
+# DAR check (03_dars.py, not used as region sets): each subtype against all other sampled cells, chi-square
+min_pct: 0.05                # a peak is tested if open in >= this fraction of cells in the subtype or in the rest
+pseudo: 0.01                 # added to both fractions for log2fc
+padj: 0.05                   # DARs counted at padj < padj for log2fc >= 0.25, 0.5, 0.585, 1

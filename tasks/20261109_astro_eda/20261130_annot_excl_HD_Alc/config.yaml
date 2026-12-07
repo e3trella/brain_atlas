@@ -1,0 +1,167 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_astro/candidate_pure_astro_wnn_seurat.rds
+# Corrected cell metadata; replaces the whole meta.data of the object (Mike, 2026-11-30)
+cell_meta: data/processed/Atlas_20260721/output/wnn/pure_astro/candidate_pure_astro_wnn_seurat.cell_meta_20261113.rds
+# Whole datasets excluded (Mike, 2026-12-01): the datasets of the Huntington and Alcohol samples, Healthy samples included
+exclude_dataset: [HD_RNA_NC, Alcohol_RNA_HMG_1]
+# Labels of the previous annotation (all 211,802 cells), carried as reference columns prev_*
+prev_labels: tasks/20261109_astro_eda/20261109_annot_by_region/results/final/cell_labels.rds
+# Joint Tel + Mid plot (07_umap_joint.R): global wnn.umap of the candidate object, and Mid clusters of the previous task
+# (Mid is not reclustered here: the excluded datasets have no Mid cells)
+global_cell_meta: tasks/20261109_astro_eda/results/cell_meta.rds
+mid_cell_meta: tasks/20261109_astro_eda/20261109_annot_by_region/results/Mid/cell_meta.rds
+seed: 1
+threads_wnn: 8
+# Region branches from the corrected REGION_L1 (equivalent to RL_2 Cerebrum / Brainstem used in ../20261109_annot_by_region)
+region_col: REGION_L1
+branches:
+  Tel: [Pallium, Subpallium, Choroid plexus]
+  Mid: [Mesencephalon]
+# Global clusters merged before use as reference labels (Mike, 2026-11-09)
+global_cluster_col: seurat_clusters
+global_merge: {"0": "0_8", "8": "0_8"}
+# WNN parameters, identical to ../20261109_annot_by_region (code/notebooks/02_wnn_seurat.r)
+wnn:
+  n_pcs: 50
+  rna_dims: [1, 30]
+  lsi_dims: [3, 30]       # re-check with the branch's DepthCor
+  nfeatures: 3000
+  top_feature_min_cutoff: q5
+  prune_snn: 0.05
+  k_nn: 20
+  cluster_algorithm: 3
+  cluster_n_start: 10
+  resolutions: [0.2, 0.3, 0.5, 0.8, 1.0]
+# level1 vocabulary, in factor order. 2026-12-02 (Mike: apply the review proposals): NeuronSignal / OligoSignal -> Doublet
+level1_order: [Homeostatic, GFAP-high, Reactive, Stress, Ependymal, Doublet]
+# Final labels (10_label_markers.R, 11_final_labels.R): resolution 0.5 in both branches; Mid clusters from ../20261109_annot_by_region
+final_resolution: "0.5"
+branch_merge:
+  Tel: {"0": "0_1_2_6", "1": "0_1_2_6", "2": "0_1_2_6", "6": "0_1_2_6", "4": "4_5", "5": "4_5"}
+  Mid: {"0": "0_1_2", "1": "0_1_2", "2": "0_1_2", "3": "3_5", "5": "3_5"}
+# merged cluster -> [level1, level2]; level2 names checked against label-level markers (label_markers.csv)
+# Name gene rule (2026-12-02): expressed in >= 30% of the label and in more of its cells than in the other labels of the same level1
+# and the branch's main homeostatic label (diag/name_genes.R); literature genes preferred among the candidates.
+# Exceptions: Tel_GFAPhigh_CD44 / _ID3 (CD44, ID3 separate them from homeostatic and from each other, not from every GFAP-high label).
+final_labels:
+  Tel:
+    "0_1_2_6": [Homeostatic, Tel_Homeo_GRM3]
+    "3": [Reactive, Tel_Reactive_HGF]                       # was Tel_Reactive_CHI3L1 (CHI3L1 equally high in the other reactive labels)
+    "4_5": [GFAP-high, Tel_GFAPhigh_CD44]
+    "7": [GFAP-high, Tel_GFAPhigh_ID3]
+    "8": [Doublet, Tel_Doublet_Neuron]                      # was Tel_NeuronSignal
+    "9": [Stress, Tel_Stress_Striatal_MT]
+    "10": [GFAP-high, Tel_GFAPhigh_STK32A]                  # was Tel_GFAPhigh_TRPM3
+    "11": [Doublet, Tel_Doublet_Oligo]                      # was Tel_OligoSignal
+    "12": [Reactive, Tel_Reactive_ANXA1]                    # was Tel_Reactive_CD44
+    "13": [Stress, Tel_Stress_HSP]
+    "14": [GFAP-high, Tel_GFAPhigh_HOXC5]                   # was Tel_GFAPhigh_CLU
+    "15": [Homeostatic, Tel_Homeo_AHNAK]                    # was Tel_GFAPhigh_lowUMI
+    "16": [Homeostatic, Tel_Homeo_NonTelLike]
+    "17": [Reactive, Tel_Reactive_NonTelLike_SERPINA3]
+  Mid:
+    "0_1_2": [Homeostatic, Mid_Homeo_ITPRID1]               # was Mid_Homeo_TRPM3 (TRPM3 in ~100% of all labels)
+    "3_5": [GFAP-high, Mid_GFAPhigh_CPAMD8]                 # was Mid_GFAPhigh_DCLK1 (DCLK1 99% vs 95%)
+    "4": [Homeostatic, Mid_Homeo_lowUMI]
+    "6": [Reactive, Mid_Reactive_SERPINA3]
+    "7": [Reactive, Mid_Reactive_CRYAB]                     # was Mid_Reactive_ANGPTL4
+    "8": [Doublet, Mid_Doublet_DANeuron]
+    "9": [Stress, Mid_Stress_HSP_IEG]
+    "10": [Homeostatic, Mid_Homeo_TelLike]
+    "11": [Stress, Mid_Stress_HSP_IEG]
+    "12": [Ependymal, Mid_Ependymal]
+# DotPlot genes (12_dotplot.R): blocks in column order; each label's block = name gene + label-specific genes (label_markers.csv)
+# + literature genes where they apply
+dotplot_genes:
+  Tel:
+    Pan_astro: [SLC1A2, SLC1A3, AQP4, GJA1]
+    Tel_identity: [FOXG1, LHX2, EMX2]
+    Homeo_GRM3: [GRM3, WIF1, RERG]
+    Homeo_AHNAK: [AHNAK, ARGLU1, KNOP1]
+    Homeo_NonTelLike: [LUZP2, GRID2, KCND2]
+    GFAPhigh: [GFAP, CD44, TNC]
+    GFAPhigh_ID3: [ID3, SLC38A1, DCLK1]
+    GFAPhigh_STK32A: [STK32A, SPARC, RGS6]
+    GFAPhigh_HOXC5: [HOXC5, GPR50, HOXB6]
+    Reactive_HGF: [HGF, NRP1, CHI3L1]
+    Reactive_ANXA1: [ANXA1, SLC7A5, MYOF]
+    Reactive_SERPINA3: [SERPINA3, SULF1, C3]
+    Stress_HSP: [HSPH1, DNAJA4, SERPINH1]
+    Stress_MT: [MT1G, MT1H, APOC1]
+    Doublet_Neuron: [SYT1, SNAP25, KCNIP4]
+    Doublet_Oligo: [ST18, MBP, PLP1]
+  Mid:
+    Pan_astro: [SLC1A2, SLC1A3, AQP4, GJA1]
+    Homeo_ITPRID1: [ITPRID1, KCNJ16, SLC6A11]
+    Homeo_TelLike: [WIF1, RERG, LHX2, FOXG1]
+    GFAPhigh_CPAMD8: [GFAP, CPAMD8, SLC38A1, ADAMTSL3]
+    Reactive_SERPINA3: [SERPINA3, OSMR, LOXL2, CHI3L1]
+    Reactive_CRYAB: [CRYAB, HSPB1, MT1G]
+    Stress_HSP_IEG: [NR4A1, NR4A3, FOS, HSPH1]
+    Ependymal: [CFAP299, DNAH11, CFAP54]
+    Doublet_DANeuron: [TH, SLC6A3, SLC18A2, SYT1]
+# Genes that mark a dataset rather than a cell state (2026-11-09 review); left out of marker tables, with mitochondrial and ribosomal genes
+dataset_feature_genes: [CD1A, PHOX2B, OMP, NPIPB3, NPIPB4, NPIPB5, NBPF14]
+# Tel-Mid label similarity (13_tel_mid_similarity.R): each label's within-sample log2 change vs its region's main
+# homeostatic label, correlated between regions
+sim_ref: {Tel: Tel_Homeo_GRM3, Mid: Mid_Homeo_ITPRID1}
+sim_min_cells: 20       # cells per sample x label to enter the paired comparison
+sim_min_logfc: 1        # genes used: |mean log2FC| >= this in at least one label
+sim_top_n: 50           # top up-regulated genes per label for the overlap check
+# Evidence per branch (03_evidence_branch.R)
+marker_padj: 0.05
+marker_logfc: 0.25
+marker_min_pct: 0.1
+n_top_markers: 50
+min_cells_dataset_cluster: 50
+n_neighbours: 2
+pair_n_top: 30
+min_cells_sample: 50
+min_samples_group: 3
+contam_quantile: 0.99
+single_dataset_frac: 0.8
+group_cols: [DATASET, DISEASE, REGION_L1, REGION_L2, REGION_L3, DATA_MODALITY, WG_TYPE, global_cluster_merged, prev_level2]
+# 20 genes with Poisson(1)-like counts in every cell (../20261109_annot_by_region, 2026-11-09); not used for naming
+noise_genes: [KRT25, HOXC9, HOXB9, HES3, OLIG3, RLN3, CD1C, CCL11, GLYCAM1, CLDN25, SNORD4A, SNORA74A, MIR325, PTPRCAP,
+              FGFBP1, KCNA6, MT1B, MT1IP, RMP24P1, CCNQP1]
+gene_sets:
+  Astro_homeostatic: [SLC1A2, SLC1A3, GLUL, ALDH1L1, GJA1, SLC4A4, ALDOC, GRM3]
+  GFAP_high: [GFAP, CD44, CRYAB, ID3, AQP4, VIM]
+  Pan_reactive: [SERPINA3, CHI3L1, OSMR, CD44, VIM, TIMP1, CP, S100A10, C3]
+  Interferon: [IFIT1, IFIT3, ISG15, MX1, STAT1, IFI6, IFITM3]
+  Heat_shock: [HSPA1A, HSPA1B, DNAJB1, HSPH1, HSP90AA1, HSPB1]
+  Immediate_early: [FOS, FOSB, JUN, JUNB, EGR1, NR4A1, NR4A3, ATF3]
+  Metallothionein: [MT1E, MT1F, MT1G, MT1M, MT1X, MT2A, MT3]
+  Cycling: [MKI67, TOP2A, CENPF]
+  Neuron: [SNAP25, SYT1, RBFOX3, STMN2, GAD1, GAD2, SLC17A7]
+  Oligo: [MBP, PLP1, MOBP, ST18, MOG, CNP, CLDN11]
+  OPC: [PDGFRA, OLIG2, CSPG4, PCDH15]
+  Microglia: [CX3CR1, P2RY12, CSF1R, C1QB, PTPRC]
+  Vascular: [CLDN5, FLT1, PDGFRB, RGS5, VWF]
+  Tel_identity: [FOXG1, LHX2, EMX2]
+  Mid_identity: [EN1, EN2, OTX2, IRX2, IRX3]
+# Literature marker sets (09_marker_check.R). Only genes verified in the paper text or figure legends (2026-12-01);
+# "summary" = from a model summary of the paper, not verbatim; "mouse" = shown in mouse, human orthologue used
+lit_sets:
+  Hodge2019_interlaminar_L1: [GFAP, ID3, AQP4, FGFR3]          # Astro L1-2 FGFR3 GFAP; Nature 2019, doi 10.1038/s41586-019-1506-7
+  Hodge2019_protoplasmic_L1_6: [SLC14A1, FGFR3]                # Astro L1-6 FGFR3 SLC14A1 (lacks ID3)
+  Schirmer2019_pan: [RFX4]                                     # MS; Nature 2019, doi 10.1038/s41586-019-1404-z
+  Schirmer2019_GM_protoplasmic: [SLC1A2, GPC5]
+  Schirmer2019_WM_reactive: [CD44, GFAP]
+  Schirmer2019_lesion_rim: [CD44, CRYAB, MT3, BCL6, FOS, EDNRB, LINC01088]
+  SerranoPozo2024_pan: [ADGRV1]                                # AD; Nat Neurosci 2024, doi 10.1038/s41593-024-01791-4
+  SerranoPozo2024_astH0: [GLUL, GRIA2, GRM3, SLC1A2, SLC6A1, SLC6A11, KCNJ10, KCNJ16, GJA1]
+  SerranoPozo2024_astR: [GFAP, S100B, CRYAB, HSPA1B, HSPB8, UBC, CD44, COL21A1, GPC6, LAMA4, SERPINA3, TNC, VCAN, MAOB]
+  SerranoPozo2024_astR1: [ADAMTSL3, AQP1, C3, MAP1B, MAPT, SOD2]
+  SerranoPozo2024_astR2: [GRIA1, SPARC]
+  SerranoPozo2024_astR0: [COL21A1, COL24A1, LAMA2]             # text also lists "COLGAT" (not a gene symbol; left out)
+  SerranoPozo2024_astIM: [DNAH7, ETNPPL, GABRB1, GLUD1, NTRK2]
+  SerranoPozo2024_astMet: [ENO1, ENO2, GAPDH, GYS1, HK1, HK2, LDHA, PDK1, PDK3, PGK1, PFKP, PKM,
+                           MT1E, MT1F, MT1G, MT1M, MT1X, MT2A, MT3]
+  SerranoPozo2024_astTinf: [FGF1, FGF2, FGFR2, HGF, OSMR, CHI3L1, IL1R1, IL6R, ITGB1, SOCS3]
+  Habib2020_DAA_human: [GFAP, VIM, OSMR]                       # Nat Neurosci 2020, doi 10.1038/s41593-020-0624-8 (summary)
+  Habib2020_DAA_mouse: [SERPINA3, CTSB, APOE, CLU, VIM]        # mouse Serpina3n etc.
+  Habib2020_GFAPhigh: [GFAP, ID1, ID3, SLC38A1, AQP4, FABP7, MYOC]   # ID1, SLC38A1, FABP7, MYOC: summary
+  Habib2020_GFAPlow: [MFGE8, SLC7A10, LUZP2, TRPM3]            # summary
+  Smajic2022_midbrain_subtypes: [VAV3, LRRC4C, ELMO1, ADGRV1]  # PD midbrain; Brain 2022, doi 10.1093/brain/awab446
+  Smajic2022_CD44high: [CD44, S100A6]
+  Kamath2022_VIM_LHX2: [VIM, LHX2]                             # PD substantia nigra; Nat Neurosci 2022, doi 10.1038/s41593-022-01061-1

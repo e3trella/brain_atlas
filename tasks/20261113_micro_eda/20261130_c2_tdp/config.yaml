@@ -1,0 +1,20 @@
+# Corrected cell metadata that replaces obj@meta.data (one row per cell, cell names in column `cell`).
+# Only the metadata is needed for proportions; the Seurat object is not loaded.
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+
+# Cells removed before computing proportions
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3
+exclude_samples: [Control-1]              # batch; Control-1 has DISEASE == AD (Mike, 2026-11-30)
+subtype_col: mg_level3
+sample_col: batch
+
+dataset: ALS_Multi_PNAS_1
+target: C2_Lipid_GPNMB
+# TDP group = prefix of `batch` (e.g. TDPhigh-3 -> TDPhigh), in increasing order of TDP;
+# the trend tests use the position in this list as an ordinal score (0, 1, 2, 3)
+tdp_levels: [Control, TDPneg, TDPmed, TDPhigh]
+# Non-microglia subtypes, removed from the denominator of the second proportion (prop_mg)
+non_microglia: [C5_T_NK_CD8, C8_BAM_LYVE1]
+# 02_all_subtypes.R: tests only for subtypes with at least this many cells in the dataset
+min_subtype_cells: 20

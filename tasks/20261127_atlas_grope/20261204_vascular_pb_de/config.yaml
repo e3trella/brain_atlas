@@ -1,0 +1,19 @@
+rna: data/processed/Atlas_20260721/output/rna/rna_midas_epoch2000.h5ad     # MIDAS batch-corrected RNA (counts)
+atac: data/processed/Atlas_20260721/output/atac/atac_midas_epoch2000.h5ad   # MIDAS batch-corrected ATAC (binary)
+rna_measured: data/processed/Atlas_20260721/merged_rna.h5ad                # measured RNA counts, for comparison with x_bc (Mike, 2026-12-05)
+annotation: data/metadata/cell_annotations_consensus95.csv.gz               # same cell order as the h5ad files
+label_col: supercluster_consensus
+cell_type: Vascular
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx   # sheet 1, Enrollment == Y; column batch = annotation batch
+sample_cols: [DATASET, DISEASE, DATA_MODALITY, REGION_L1, REGION_L3, AGE, Gender]
+peak_annot: tasks/20261116_micro_da/results/peak_annot.csv  # closest gene (EnsDb v86) of the same 93,724 peaks (read-only)
+threads: 16
+# Inclusion (Mike, 2026-12-04, as in the astrocyte task)
+min_cells: 20          # Vascular cells per sample
+min_samples: 3         # samples per group (disease, Healthy) after the cell filter
+reference: Healthy
+region_col: REGION_L3  # covariate when a dataset has > 1 region with both groups
+# DE / DA call: edgeR QL, BH FDR within each contrast
+fdr: 0.05
+lfc: 0.5               # |log2FC|
+n_label: 10            # features labelled per volcano panel

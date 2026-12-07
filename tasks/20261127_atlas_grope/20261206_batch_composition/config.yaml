@@ -1,0 +1,53 @@
+rna: data/processed/Atlas_20260721/output/rna/rna_midas_epoch2000.h5ad     # MIDAS batch-corrected RNA; only obs is read (cell / batch check)
+atac: data/processed/Atlas_20260721/output/atac/atac_midas_epoch2000.h5ad   # MIDAS batch-corrected ATAC; only obs is read (cell / batch check)
+annotation: data/metadata/cell_annotations_consensus95.csv.gz
+label_col: supercluster_consensus
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx   # sheet 1, Enrollment == Y; column batch = annotation batch
+sample_cols: [DATASET, DISEASE, DATA_MODALITY, REGION_L1, REGION_L3]   # joined to the tables (Mike, 2026-12-06)
+threads: 4
+# Broad classes, used for the stacked bar plot and as a column of the tables (Mike, 2026-12-06).
+# Order = order of labels in the tables and of classes in the plot.
+broad_class:
+  Excitatory neuron:
+    - Upper-layer intratelencephalic
+    - Deep-layer intratelencephalic
+    - Deep-layer corticothalamic and 6b
+    - Deep-layer near-projecting
+    - Extratelencephalic excitatory
+    - Amygdala excitatory
+    - Hippocampal CA1-3
+    - Hippocampal CA4
+    - Hippocampal dentate gyrus
+    - Thalamic excitatory
+    - Mammillary body
+    - Upper rhombic lip
+    - Lower rhombic lip
+  Inhibitory neuron:
+    - MGE interneuron
+    - CGE interneuron
+    - LAMP5-LHX6 and Chandelier
+    - Medium spiny neuron
+    - Eccentric medium spiny neuron
+    - Striatal inhibitory interneurons
+    - Midbrain-derived inhibitory
+    - Cerebellar inhibitory
+  Other neuron:
+    - Splatter
+    - Miscellaneous
+  Oligodendrocyte:
+    - Oligodendrocyte
+  OPC / COP:
+    - Oligodendrocyte precursor
+    - Committed oligodendrocyte precursor
+  Astrocyte:
+    - Astrocyte
+    - Bergmann glia
+  Immune:
+    - Microglia
+    - T cell
+  Vascular / Fibroblast:
+    - Vascular
+    - Fibroblast
+  Ependymal / Choroid plexus:
+    - Ependymal
+    - Choroid plexus

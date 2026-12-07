@@ -1,0 +1,25 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+# Corrected cell metadata that replaces obj@meta.data (one row per cell, cell names in column `cell`)
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+
+# Cells removed
+exclude_diseases: [Huntington, Alcohol]   # DISEASE
+exclude_subtypes: [C11_IRF4_striatum]     # mg_level3
+subtype_col: mg_level3
+sample_col: batch
+
+# 03_paired_samples.R: a sample is used for a pair of subtypes only if it has at least this many cells of each
+min_cells_per_subtype: 20
+
+# 02_plot.R only: DATA_MODALITY levels left out of the plots (snATAC-only cells have MIDAS-predicted RNA).
+# Empty = all cells, as in the parent task.
+exclude_modalities: []
+
+# One violin plot per entry: subtypes on the x axis, one panel per gene (RNA `data` layer, log-normalised)
+violins:
+  C2_C6:
+    subtypes: [C2_Lipid_GPNMB, C6_Stress_HSP]
+    genes: [GPNMB, MITF]               # "MIFT" in the request, read as MITF
+  C3_C7:
+    subtypes: [C3_Inflam_TMEM163, C7_Inflam_IL1B]
+    genes: [IL1B, TMEM163, IL4R]
