@@ -1,0 +1,65 @@
+wnn_object: tasks/20261209_vascular/20261210_wnn/results/vascular_wnn.rds   # MIDAS x_bc, RNA data layer = LogNormalize
+cell_meta: tasks/20261209_vascular/20261210_wnn/results/cell_meta.rds       # meta.data + 2D embeddings
+resolutions: [0.5, 1]          # evidence at both
+level1_res: 0.5                # resolution of the FindAllMarkers run in 01_evidence.R
+# vasc_level1 per res 1.0 cluster (Claude, 2026-12-10; res 0.5 cluster 6 = res 1.0 clusters 11 + 17, two different contaminations)
+level1_map_res: 1
+level1_map:
+  Endothelial: [0, 1, 4, 5, 6, 9, 14, 16]
+  Pericyte: [3, 8, 12, 13]
+  SMC: [7]
+  Doublet_EC_Mural: [2, 10]       # Endothelial and Pericyte sets positive in the same cells (82 / 89%)
+  Contam_Neural: [11]             # neuron + astrocyte / OPC genes (KCNIP4, NRXN1, GRIA2, PTPRZ1, ADGRV1); vascular scores ~0
+  Contam_Oligo: [15]              # MBP / PLP1 / ST18 in 92-99%
+  Contam_Myeloid: [18]            # CD163, MRC1, CSF1R, TLR2
+  Contam_FibroChP: [17]           # fibroblast (CEMIP, C7, FBLN1, SLC4A4) + choroid plexus (TTR, CLIC6, HTR2C, PRLR); 44% snATAC-only
+level1_order: [Endothelial, Pericyte, SMC, Doublet_EC_Mural, Contam_Neural, Contam_Oligo, Contam_Myeloid, Contam_FibroChP]
+seed: 1
+threads: 8
+markers:                       # FindAllMarkers on x_bc (Wilcoxon), between clusters
+  logfc_threshold: 0.25
+  min_pct: 0.25
+  max_cells_per_ident: 1000
+  n_top: 15
+score_positive: 0              # a cell is "positive" for a set if its AddModuleScore > this value (set above matched control genes)
+
+# Canonical marker panel for vasc_level1 (parent CLAUDE.md: the panel lives here). All genes checked present in the 13,821 MIDAS genes.
+level1_sets:
+  Endothelial: [CLDN5, FLT1, PECAM1, VWF, ABCB1, SLC2A1, EMCN, ATP10A, ITM2A]
+  Pericyte: [PDGFRB, RGS5, KCNJ8, ABCC9, CSPG4, ANPEP]
+  SMC: [ACTA2, MYH11, TAGLN, DES, LMOD1, KCNMB1]
+  Fibroblast: [DCN, LUM, COL1A2, PDGFRA, CEMIP, SLC6A13]
+# Other cell types, for doublets / contamination
+contam_sets:
+  Neuron: [SNAP25, SYT1, RBFOX3, GRIN2B]
+  Oligodendrocyte: [MBP, PLP1, MOBP, ST18]
+  Astrocyte: [GFAP, AQP4, SLC1A2, GJA1]
+  Microglia: [P2RY12, CSF1R, CX3CR1, DOCK8]
+  PVM: [CD163, MRC1, LYVE1, F13A1]
+  OPC: [OLIG1, OLIG2, VCAN, PCDH15]
+# Vascular states (used after level1)
+state_sets:
+  Activated: [ICAM1, VCAM1, SELE, SELP, TNFAIP3, NFKBIA, CXCL2, SOCS3]
+  IFN: [IFIT1, IFIT2, IFIT3, ISG15, MX1, OAS1, IFI6, IFI44L]
+  MHC_II: [HLA-DRA, HLA-DRB1, CD74]
+  HSP: [HSPA1A, HSPA1B, HSPB1, HSPH1, DNAJB1, HSP90AA1]
+  IEG: [FOS, FOSB, JUN, JUNB, EGR1, ATF3, IER2]
+  Hypoxia: [VEGFA, ADM, LDHA, PGK1, BNIP3, NDRG1]
+  Proliferation: [MKI67, TOP2A, CENPF]
+# State analysis (03_states.R)
+state_levels: [Endothelial, Pericyte, SMC]
+state_top_frac: 0.05           # cell level: "state-high" = top 5% of the score among the cells of the same level1
+rna_measured: data/processed/Atlas_20260721/merged_rna.h5ad   # measured RNA, for the sample-level disease comparison (parent rule)
+min_cells: 20                  # cells of a level1 per sample for the sample-level comparison
+min_samples: 3                 # samples per group (disease, Healthy) within a dataset
+reference: Healthy
+region_col: REGION_L3          # covariate when a dataset has > 1 region with both groups (as in 20261204_vascular_pb_de)
+fdr: 0.05
+# Cluster-defined state proportions (Mike, 2026-12-10; 04_state_proportions.R). res 1.0 clusters; the fraction is of the
+# sample's Endothelial cells. min_cells / min_samples / reference / region_col / fdr above apply (min_cells = EC per sample).
+prop_clusters:
+  Activated: [14, 16]          # 16 arterial EC, 14 venous-like EC: also reads as arterial/venous EC fraction
+  Hypoxia: [0, 6]
+# DotPlot genes for level1 (2 per set)
+dotplot_genes: [CLDN5, FLT1, VWF, PECAM1, PDGFRB, RGS5, KCNJ8, ABCC9, ACTA2, MYH11, TAGLN, DES, DCN, LUM, COL1A2, PDGFRA,
+                SNAP25, SYT1, MBP, PLP1, GFAP, AQP4, P2RY12, CSF1R, CD163, MRC1, OLIG1, VCAN]

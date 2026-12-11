@@ -1,0 +1,7 @@
+annotation: data/metadata/cell_annotations_consensus95.csv.gz
+label_col: supercluster_consensus
+sample_col: batch
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx   # sheet 1, Enrollment == Y; DONOR_ID == batch
+mg_meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+mg_exclude: [C5_T_NK_CD8, C8_BAM_LYVE1]   # not microglia; dropped from n_microglia
+thresholds: [1, 10, 20, 30, 50, 100]       # minimum cells per sample reported in the tables

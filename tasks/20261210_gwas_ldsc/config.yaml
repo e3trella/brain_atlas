@@ -1,0 +1,95 @@
+# ---- Cell classes and MIDAS ATAC ----
+atac: data/processed/Atlas_20260721/output/atac/atac_midas_epoch2000.h5ad   # MIDAS x_bc ATAC, binary, all cells
+annotation: data/metadata/cell_annotations_consensus95.csv.gz                # same cell order as the h5ad
+label_col: supercluster_consensus
+drop_classes: [Miscellaneous, Splatter, Bergmann glia, Hippocampal CA4]
+chunk_rows: 100000       # cells read per chunk in 01_pseudobulk.py
+threads: 16
+
+# ---- Cell-class-specific peaks ----
+top_frac: 0.10           # top fraction of peaks by specificity per class
+
+# ---- LDSC ----
+ldsc_python: /root/venvs/ldsc/bin/python
+ldsc_dir: /root/tools/ldsc                                   # CBIIT/ldsc, branch ldsc39
+plink_hg38: data/reference/ldsc/GRCh38/plink_files/1000G.EUR.hg38.       # + <chr>.bed/bim/fam/frq
+bim_hg19: data/reference/ldsc/1000G_EUR_Phase3_plink/1000G.EUR.QC.       # + <chr>.bim, rsID lookup for hg19 GWAS
+baseline: data/reference/ldsc/GRCh38/baseline_v1.2/baseline.             # tau P-values (main model)
+baselineLD: data/reference/ldsc/GRCh38/baselineLD_v2.2/baselineLD.       # enrichment estimates
+weights: data/reference/ldsc/GRCh38/weights/weights.hm3_noMHC.
+frq: data/reference/ldsc/GRCh38/plink_files/1000G.EUR.hg38.
+hm3: data/reference/ldsc/hm3_no_MHC.list.txt
+ld_wind_cm: 1
+info_min: 0.9            # applied when the GWAS has an INFO column
+n_placeholder: 100000    # N for GWAS without N; h2 value meaningless, z-scores and tau P unaffected
+apoe_window: {chr: 19, start: 43905796, end: 45909393}   # APOE +/- 1 Mb (hg38), removed where exclude_apoe
+h2_z_min: 6              # GWAS with total h2 z below this are not used for enrichment
+
+# ---- GWAS summary statistics (existing files in data/raw/GWAS only) ----
+# snp: rsID column (snp_regex extracts it); without snp, rsID is matched by chr/pos and alleles on the 1000G bim
+#   of `build` (hg19, hg38, or auto = the better-matching one).
+# effect_type: beta (beta or log OR), or (odds ratio), z. n: column, list of columns summed, or omitted (placeholder).
+gwas:
+  - {id: AD_Bellenguez2022, disease: AD, path: data/raw/GWAS/AD/AD_GCST90027158_buildGRCh38.tsv.gz,
+     snp: variant_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta,
+     n: [n_cases, n_controls], frq: effect_allele_frequency, exclude_apoe: true}
+  - {id: AD_GCST013196, disease: AD, path: data/raw/GWAS/AD/GCST013196.tsv.gz,
+     chr: chromosome, pos: base_pair_location, build: auto, a1: effect_allele, a2: other_allele, p: p_value,
+     effect: beta, effect_type: beta, n: n, frq: effect_allele_frequency, exclude_apoe: true}
+  - {id: ALS_vanRheenen2021, disease: ALS, path: data/raw/GWAS/ALS/GCST90027163_buildGRCh37.tsv.gz,
+     snp: rsid, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: N_effective}
+  - {id: MDD_ctg, disease: MDD, path: data/raw/GWAS/MDD/sumstats_depression_ctg_format.txt.gz,
+     snp: RSID, a1: A1, a2: A2, p: P, effect: Z, effect_type: z, n: N, frq: EAF_UKB, info: INFO_UKB}
+  - {id: ASD_SPARK_iPSYCH_PGC, disease: ASD, path: data/raw/GWAS/ASD/ASD_SPARK_iPSYCH_PGC.tsv,
+     snp: MarkerName, snp_regex: '(rs\d+)', a1: Allele1, a2: Allele2, p: P-value, effect: Effect, effect_type: beta,
+     n: TotalSampleSize}
+  - {id: ASD_GCST90275138, disease: ASD, path: data/raw/GWAS/ASD/Autism_GCST90275138.tsv,
+     snp: rs_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta,
+     frq: effect_allele_frequency}
+  - {id: BD_Hou2016, disease: Bipolar, path: data/raw/GWAS/Bipolar/Bipolar_Hou_27329760.tar.gz,
+     tar_member: BP_GWAS_Hou_et_al._2016_results.txt, chr: CHR, pos: BP, build: hg19,
+     a1: Allele1, a2: Allele2, p: P, effect: Zscore, effect_type: z, n: Weight, frq: Freq1}
+  - {id: BD_UKB_GCST90043708, disease: Bipolar, path: data/raw/GWAS/Bipolar/Bipolar_GCST90043708_buildGRCh37.tsv.gz,
+     snp: variant_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: N,
+     frq: effect_allele_frequency}
+  - {id: SCZ_UKB_GCST90043704, disease: Schizophrenia, path: data/raw/GWAS/Schizophrenia/GCST90043704_buildGRCh37.tsv.gz,
+     snp: variant_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: N,
+     frq: effect_allele_frequency}
+  - {id: SCZ_GCST90479688, disease: Schizophrenia, path: data/raw/GWAS/Schizophrenia/GCST90479688.tsv.gz,
+     snp: rsid, a1: effect_allele, a2: other_allele, p: p_value, effect: odds_ratio, effect_type: or, n: n,
+     frq: effect_allele_frequency}
+  - {id: PD_UKB_GCST90042694, disease: PD, path: data/raw/GWAS/PD/GCST90042694_buildGRCh37.tsv.gz,
+     snp: variant_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: N,
+     frq: effect_allele_frequency}
+  - {id: PD_GCST009325, disease: PD, path: data/raw/GWAS/PD/GCST009325.tsv.gz,   # downloaded by Mike 2026-12-10
+     chr: chromosome, pos: base_pair_location, build: auto, a1: effect_allele, a2: other_allele, p: p_value,
+     effect: beta, effect_type: beta, n: [N_cases, N_controls], frq: effect_allele_frequency}
+  - {id: MS_GCST003566, disease: MS, path: data/raw/GWAS/MS/GCST003566_buildGRCh37.tsv.gz,
+     snp: variant_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta,
+     frq: effect_allele_frequency}
+  - {id: MS_UKB_GCST90043738, disease: MS, path: data/raw/GWAS/MS/GCST90043738_buildGRCh37.tsv.gz,
+     snp: variant_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: N,
+     frq: effect_allele_frequency}
+  - {id: MS_GCST90435913, disease: MS, path: data/raw/GWAS/MS/GCST90435913.tsv.gz,
+     snp: variant_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta,
+     n: [n_cases, n_controls], frq: effect_allele_frequency}
+  - {id: FTLD_GCST90558311, disease: FTLD, path: data/raw/GWAS/FTLD/GCST90558311.tsv,
+     snp: rsid, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: n,
+     frq: effect_allele_frequency}
+  - {id: FTLD_GCST90558312, disease: FTLD, path: data/raw/GWAS/FTLD/GCST90558312.tsv,
+     snp: rsid, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: n,
+     frq: effect_allele_frequency}
+  - {id: FTLD_GCST90558313, disease: FTLD, path: data/raw/GWAS/FTLD/GCST90558313.tsv,
+     snp: rsid, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: n,
+     frq: effect_allele_frequency}
+  - {id: FTLD_GCST90558314, disease: FTLD, path: data/raw/GWAS/FTLD/GCST90558314.tsv,
+     snp: rsid, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta, n: n,
+     frq: effect_allele_frequency}
+  - {id: PTSD_GCST90435871, disease: PTSD, path: data/raw/GWAS/PTSD/GCST90435871.tsv.gz,
+     snp: variant_id, a1: effect_allele, a2: other_allele, p: p_value, effect: beta, effect_type: beta,
+     n: [n_cases, n_controls], frq: effect_allele_frequency}
+  - {id: Dementia_GCST90435836, disease: dementia, path: data/raw/GWAS/dementia/dementia_GCST90435836.tsv.gz,
+     snp: ID, a1: ALT, a2: REF, p: pval, effect: beta, effect_type: beta, n: [num_cases, num_controls], frq: af}
+  - {id: COVID_HGI_B2, disease: COVID-19, path: data/raw/GWAS/COVID-19/COVID19_HGI_B2_ALL_leave_23andme_20201020.txt.gz,
+     snp: rsid, a1: ALT, a2: REF, p: all_inv_var_meta_p, effect: all_inv_var_meta_beta, effect_type: beta,
+     n: all_meta_sample_N, frq: all_meta_AF}

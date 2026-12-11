@@ -1,0 +1,29 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+# Corrected metadata that replaces obj@meta.data (one row per cell, cell names in column `cell`)
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+# Measured snRNA counts (incl. RNA of Multiome), used by 07_pseudobulk_measured.R; cell names = metadata `cell`
+h5ad: data/processed/Atlas_20260721/merged_rna.h5ad
+measured_dir: measured_rna   # results subfolder of the measured-RNA run
+subtype_col: mg_level3
+subtype: C3_Inflam_TMEM163
+sample_col: batch
+dataset_col: DATASET
+group_col: DISEASE
+control: Healthy
+exclude_diseases: [Huntington, Alcohol]
+exclude_subtypes: [C11_IRF4_striatum]
+# snATAC-only cells have MIDAS-predicted RNA, not counts (only Health_ATAC_CNS, which has no disease samples)
+exclude_modalities: [snATAC]
+# Pseudobulk per sample; a sample enters the test only with >= min_cells_per_sample C3 cells
+min_cells_per_sample: 10
+# A disease group is compared with Healthy of the same dataset only if both have >= min_samples_per_group samples
+min_samples_per_group: 3
+# Genes with Poisson-like counts of mean 1 in every cell (parent task, 2026-11-16); not tested
+exclude_genes: [CD1C, OLIG3, RMP24P1, RLN3, MT1B, MT1IP, CLDN25, FGFBP1, GLYCAM1, SNORD4A, KCNA6, SNORA74A,
+                MIR325, HES3, KRT25, HOXC9, HOXB9, CCL11, PTPRCAP]
+# DE genes for counts and plots: FDR < fdr and |log2FC| >= logfc
+fdr: 0.05
+logfc: 0.5
+n_label: 10            # genes labelled per volcano panel
+heatmap_min_comparisons: 2   # heatmap shows genes that are DE in at least this many comparisons
+heatmap_max_genes: 60

@@ -1,0 +1,41 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_astro/00_pure_astro_wnn_seurat.qs2
+cell_meta: data/processed/Atlas_20260721/output/wnn/pure_astro/00_pure_astro_wnn_seurat.cell_meta_20261201.qs2
+# Measured RNA counts: X = raw counts, cells x genes; uns/mask_<batch> = genes measured per sample
+measured_h5ad: data/processed/Atlas_20260721/merged_rna.h5ad
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx   # sheet 1, Enrollment == Y; column batch = cell meta batch
+sample_cols: [DATASET, DISEASE, DATA_MODALITY, REGION_L1, REGION_L3]
+threads: 16
+exclude_dataset: [Health_ATAC_CNS]   # snATAC only, no measured RNA (Mike, 2026-12-10)
+
+# ---- Iteration (Mike, 2026-12-10) ----
+stress_labels: [Tel_Stress_HSP, Tel_Stress_Striatal_MT, Mid_Stress_HSP_IEG]   # not in the initial Reactive group
+# DE: sample x group pseudobulk, edgeR QL ~ batch + group
+min_cells: 20            # cells per sample and group
+fdr: 0.05
+lfc: 1                   # |log2FC|
+n_sig: 50                # signature genes per direction, ranked by p value
+# Scores and classification
+ucell_max_rank: 1500
+max_iter: 10
+converge_frac: 0.01      # converged when fewer cells than this change group
+stop_batch_frac: 0.6     # stop when one batch holds more than this share of the Reactive cells (keep the previous iteration)
+# Gene pool: excluded genes (Mike: stress and ambient genes)
+exclude_regex:
+  ribosomal: "^RP[LS][0-9]+[A-Z]?$|^RPLP[0-2]$|^RPSA$"
+  mitochondrial: "^MT-"
+  metallothionein: "^MT[0-9]"
+  heat_shock: "^HSP[ABDEH]|^DNAJ"
+exclude_genes:
+  ieg: [FOS, FOSB, JUN, JUNB, JUND, EGR1, EGR2, EGR3, EGR4, IER2, IER3, IER5, ATF3, NR4A1, NR4A2, NR4A3, DUSP1, KLF2, KLF4, KLF6,
+        ZFP36, ZFP36L1, BTG2, PPP1R15A, CCN1, CCN2, GADD45B, ARC, NPAS4, BAG3]
+  # noise genes of ../20261130_annot_excl_HD_Alc (Poisson(1)-like)
+  noise: [KRT25, HOXC9, HOXB9, HES3, OLIG3, RLN3, CD1C, CCL11, GLYCAM1, CLDN25, SNORD4A, SNORA74A, MIR325, PTPRCAP,
+          FGFBP1, KCNA6, MT1B, MT1IP, RMP24P1, CCNQP1]
+# Ambient neuron / oligodendrocyte genes: % of cells in a Doublet label minus % in the region's main homeostatic label >= this
+# (label_avg_pct_<branch>.rds of ../20261130_annot_excl_HD_Alc)
+label_pct_dir: tasks/20261109_astro_eda/20261130_annot_excl_HD_Alc/results/final
+homeo_label: {Tel: Tel_Homeo_GRM3, Mid: Mid_Homeo_ITPRID1}
+ambient_min_diff: 0.3
+# Genes whose log2FC is reported per iteration (check that the signature stays inflammatory)
+check_genes: [CHI3L1, SERPINA3, C3, CD44, OSMR, SOCS3, STAT3, CCL2, GBP1, GBP2, CP, IFITM3, HGF, ANXA1, CRYAB, GFAP, VIM, TNC,
+              GRM3, SLC1A2, WIF1]

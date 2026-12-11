@@ -1,0 +1,45 @@
+obj: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds
+# Corrected metadata that replaces obj@meta.data (one row per cell, cell names in column `cell`)
+meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+seed: 1
+threads: 16
+subtype_col: mg_level3
+dataset_col: DATASET
+targets: [C3_Inflam_TMEM163, C7_Inflam_IL1B]
+exclude_diseases: [Huntington, Alcohol]
+exclude_subtypes: [C11_IRF4_striatum]
+# Not microglia: left out of the reference ("other microglia")
+non_microglia: [C5_T_NK_CD8, C8_BAM_LYVE1]
+# snATAC-only cells have MIDAS-predicted RNA, not measured RNA
+exclude_modalities: [snATAC]
+# Genes with Poisson-like counts of mean 1 in every cell (parent task, 2026-11-16); not tested
+exclude_genes: [CD1C, OLIG3, RMP24P1, RLN3, MT1B, MT1IP, CLDN25, FGFBP1, GLYCAM1, SNORD4A, KCNA6, SNORA74A,
+                MIR325, HES3, KRT25, HOXC9, HOXB9, CCL11, PTPRCAP]
+# Extra comparison within one dataset (target: dataset), because C7 is 85% Drug_RNA_NC_1
+within_dataset:
+  C7_Inflam_IL1B: Drug_RNA_NC_1
+# FindMarkers (Wilcoxon via presto, log-normalised data layer). logfc.threshold 0 so that all genes are kept for GSEA
+min_pct: 0.01
+# Marker genes for ORA: p_val_adj < padj, avg_log2FC >= logfc, pct.1 >= min_pct_target
+padj: 0.05
+logfc: 0.5
+min_pct_target: 0.1
+# Per-dataset consistency of the top up markers
+n_top_consistency: 50
+min_cells_dataset: 50     # cells of the target and of the reference within a dataset
+# Gene sets: MSigDB 2026.2 human gmt files, downloaded to results/genesets/ on 2026-12-10
+genesets:
+  Hallmark: results/genesets/h.all.v2026.2.Hs.symbols.gmt
+  GO_BP: results/genesets/c5.go.bp.v2026.2.Hs.symbols.gmt
+  Reactome: results/genesets/c2.cp.reactome.v2026.2.Hs.symbols.gmt
+  KEGG: results/genesets/c2.cp.kegg_legacy.v2026.2.Hs.symbols.gmt
+gs_min_size: 10
+gs_max_size: 500
+enrich_padj: 0.05
+# Inflammation-related gene sets: term names matching this regex (case-insensitive) are reported separately
+inflam_regex: "INFLAMM|INTERLEUKIN|_IL[0-9]|IL1_|IL6|TNF|NFKB|NF_KAPPAB|I_KAPPAB|INTERFERON|TOLL_LIKE|_TLR|CYTOKINE|CHEMOKINE|INFLAMMASOME|NLRP|NOD_LIKE|PYROPTO|COMPLEMENT|JAK_STAT|PROSTAGLANDIN|LEUKOCYTE_ACTIVATION|MYELOID_LEUKOCYTE|ACUTE_PHASE|DEFENSE_RESPONSE|RESPONSE_TO_LIPOPOLYSACCHARIDE|RESPONSE_TO_MOLECULE_OF_BACTERIAL"
+# Inflammation genes shown in a heatmap of avg_log2FC
+inflam_genes: [IL1B, IL1A, IL1RN, IL6, IL10, TNF, CCL2, CCL3, CCL4, CCL3L3, CCL4L2, CXCL8, CXCL2, CXCL10, NFKBIA, NFKBIZ,
+               NFKB1, RELB, TNFAIP3, PTGS2, NLRP3, CASP1, IL18, TLR2, TLR4, CD83, EGR1, EGR2, EGR3, FOS, FOSB, JUN, JUNB,
+               ATF3, IER3, SOD2, IRF1, STAT1, STAT3, SOCS3, ISG15, IFIT3, TMEM163, PIM1, HAMP, XBP1]
+n_label: 15

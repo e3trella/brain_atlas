@@ -1,0 +1,28 @@
+rna: data/processed/Atlas_20260721/output/rna/rna_midas_epoch2000.h5ad     # MIDAS x_bc RNA (integer)
+atac: data/processed/Atlas_20260721/output/atac/atac_midas_epoch2000.h5ad   # MIDAS x_bc ATAC (binary)
+annotation: data/metadata/cell_annotations_consensus95.csv.gz               # same cell order as the h5ad files
+annotation_cols: [batch, midas_leiden, supercluster_scanvi, scanvi_score, supercluster_consensus]
+label_col: supercluster_consensus
+cell_type: Vascular                                                         # Fibroblast not included (parent CLAUDE.md)
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx                     # sheet 1, Enrollment == Y; column batch
+sample_cols: [DATASET, PUBLICATION, DISEASE, DATA_MODALITY, WG_TYPE, REGION_L1, REGION_L2, REGION_L3, AGE, Gender]
+exclude_dataset: [HD_RNA_NC, Alcohol_RNA_HMG_1]                             # whole datasets, Healthy included (parent CLAUDE.md)
+gene_annotation: parameters/annotation_hg38_EnsDb.v86.rds                   # EnsDb v86, UCSC style, as in code/notebooks/02_wnn_seurat.r
+keep_chr: [chr1, chr2, chr3, chr4, chr5, chr6, chr7, chr8, chr9, chr10, chr11, chr12, chr13, chr14, chr15, chr16, chr17,
+           chr18, chr19, chr20, chr21, chr22, chrX, chrY]
+seed: 1
+threads: 8
+# WNN parameters as in tasks/20261109_astro_eda/20261130_annot_excl_HD_Alc (code/notebooks/02_wnn_seurat.r)
+wnn:
+  n_pcs: 50
+  rna_dims: [1, 30]
+  lsi_dims: [3, 30]       # re-check with this object's DepthCor
+  nfeatures: 3000
+  top_feature_min_cutoff: q5
+  prune_snn: 0.05
+  k_nn: 20
+  cluster_algorithm: 3
+  cluster_n_start: 10
+  resolutions: [0.1, 0.2, 0.3, 0.5, 0.8, 1.0]
+# Genes for orientation in the first UMAPs (02_plots.R); not the canonical marker panel of the annotation subtask
+check_genes: [CLDN5, FLT1, VWF, PECAM1, PDGFRB, RGS5, KCNJ8, ACTA2, MYH11, TAGLN, DCN, COL1A2, P2RY12, MBP, SNAP25, GFAP]

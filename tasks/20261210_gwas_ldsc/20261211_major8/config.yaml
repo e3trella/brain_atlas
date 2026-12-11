@@ -1,0 +1,53 @@
+# ---- Parent task outputs reused ----
+parent_results: tasks/20261210_gwas_ldsc/results       # pseudobulk counts, munged GWAS, h2 screen
+ldsc_py3: tasks/20261210_gwas_ldsc/scripts/ldsc_py3.py  # ldsc.py with the Python 3 annot() fix
+
+# ---- Analysed cell types: name -> parent supercluster_consensus classes, merged weighted by cells ----
+classes:
+  Excitatory neurons: [Upper-layer intratelencephalic, Deep-layer intratelencephalic, Deep-layer corticothalamic and 6b,
+                       Deep-layer near-projecting, Extratelencephalic excitatory, Amygdala excitatory,
+                       Hippocampal CA1-3, Hippocampal dentate gyrus, Thalamic excitatory, Mammillary body,
+                       Upper rhombic lip, Lower rhombic lip]
+  Inhibitory neurons: [MGE interneuron, CGE interneuron, LAMP5-LHX6 and Chandelier, Medium spiny neuron,
+                       Eccentric medium spiny neuron, Striatal inhibitory interneurons, Midbrain-derived inhibitory,
+                       Cerebellar inhibitory]
+  Astrocyte: [Astrocyte]
+  Microglia: [Microglia]
+  Oligodendrocyte: [Oligodendrocyte]
+  Oligodendrocyte precursor: [Oligodendrocyte precursor]
+  Committed oligodendrocyte precursor: [Committed oligodendrocyte precursor]
+  Vascular: [Vascular]
+top_frac: 0.10           # top fraction of peaks by specificity (among these 8 types) per type
+threads: 16
+fdr: 0.05                # BH within each GWAS over the 8 types
+
+# ---- Dot plot (04_summary.R): GWAS labels in plotting order (top to bottom) and type colours ----
+gwas_labels:
+  AD_Bellenguez2022: AD (Bellenguez 2022)
+  AD_GCST013196: AD (GCST013196)
+  PD_GCST009325: PD (GCST009325)
+  ALS_vanRheenen2021: ALS (van Rheenen 2021)
+  ASD_SPARK_iPSYCH_PGC: ASD (SPARK-iPSYCH-PGC)
+  ASD_GCST90275138: ASD (GCST90275138)
+  BD_Hou2016: Bipolar (Hou 2016)
+  MDD_ctg: MDD (CTG)
+type_colours:
+  Excitatory neurons: "#F28A30"
+  Inhibitory neurons: "#16A673"
+  Astrocyte: "#D7191C"
+  Microglia: "#4FA9E8"
+  Oligodendrocyte: "#7A1FD1"
+  Oligodendrocyte precursor: "#DE6FD3"
+  Committed oligodendrocyte precursor: "#B9A3E6"
+  Vascular: "#8C564B"
+
+# ---- LDSC (same reference as the parent) ----
+ldsc_python: /root/venvs/ldsc/bin/python
+ldsc_dir: /root/tools/ldsc
+plink_hg38: data/reference/ldsc/GRCh38/plink_files/1000G.EUR.hg38.
+baseline: data/reference/ldsc/GRCh38/baseline_v1.2/baseline.
+baselineLD: data/reference/ldsc/GRCh38/baselineLD_v2.2/baselineLD.
+weights: data/reference/ldsc/GRCh38/weights/weights.hm3_noMHC.
+frq: data/reference/ldsc/GRCh38/plink_files/1000G.EUR.hg38.
+hm3: data/reference/ldsc/hm3_no_MHC.list.txt
+ld_wind_cm: 1
