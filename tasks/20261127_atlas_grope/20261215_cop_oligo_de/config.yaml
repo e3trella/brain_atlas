@@ -1,0 +1,18 @@
+rna: data/processed/Atlas_20260721/output/rna/rna_midas_epoch2000.h5ad     # MIDAS batch-corrected RNA (x_bc, counts)
+rna_measured: data/processed/Atlas_20260721/merged_rna.h5ad                # measured RNA counts
+atac: data/processed/Atlas_20260721/output/atac/atac_midas_epoch2000.h5ad   # MIDAS batch-corrected ATAC (x_bc, binary)
+atac_measured: data/processed/Atlas_20260721/merged_atac.h5ad              # measured ATAC
+annotation: data/metadata/cell_annotations_consensus95.csv.gz               # same cell order as the MIDAS h5ad files
+label_col: supercluster_consensus
+cop: Committed oligodendrocyte precursor
+oligo: Oligodendrocyte
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx   # sheet 1, Enrollment == Y; column batch = annotation batch
+sample_cols: [DATASET, DISEASE, DATA_MODALITY, REGION_L1, REGION_L3, AGE, Gender]
+peak_annot: tasks/20261116_micro_da/results/peak_annot.csv   # closest gene of the 93,724 MIDAS peaks (read-only)
+threads: 16
+# Paired pseudobulk DE: ~ batch + cell_type, edgeR QL; log2FC = Oligo vs COP (> 0: higher in Oligo)
+min_cells: 20          # a sample enters when it has >= min_cells COP and >= min_cells Oligo cells
+fdr: 0.05              # BH within each count type
+lfc: 1                 # |log2FC|
+max_distance: 50000    # a peak is linked to its closest gene if within this distance (bp)
+n_label: 15            # features labelled per volcano panel

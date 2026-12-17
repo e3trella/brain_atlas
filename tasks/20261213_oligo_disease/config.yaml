@@ -1,0 +1,148 @@
+rna: data/processed/Atlas_20260721/output/rna/rna_midas_epoch2000.h5ad     # MIDAS x_bc RNA (integer)
+atac: data/processed/Atlas_20260721/output/atac/atac_midas_epoch2000.h5ad   # MIDAS x_bc ATAC (binary)
+rna_measured: data/processed/Atlas_20260721/merged_rna.h5ad                 # measured RNA counts, own cell order
+atac_measured: data/processed/Atlas_20260721/merged_atac.h5ad               # measured ATAC counts, same peaks as `atac`
+annotation: data/metadata/cell_annotations_consensus95.csv.gz               # same cell order as the MIDAS h5ad files
+annotation_cols: [batch, midas_leiden, supercluster_scanvi, scanvi_score, supercluster_consensus]
+label_col: supercluster_consensus
+lineage: [Oligodendrocyte precursor, Committed oligodendrocyte precursor, Oligodendrocyte]
+lineage_short: {Oligodendrocyte precursor: OPC, Committed oligodendrocyte precursor: COP, Oligodendrocyte: Oligo}
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx                     # sheet 1, Enrollment == Y; column batch
+sample_cols: [DATASET, PUBLICATION, DISEASE, DATA_MODALITY, WG_TYPE, REGION_L1, REGION_L2, REGION_L3, AGE, Gender]
+exclude_dataset: [HD_RNA_NC, Alcohol_RNA_HMG_1]                             # whole datasets, as in the astrocyte and vascular tasks
+gene_annotation: parameters/annotation_hg38_EnsDb.v86.rds
+keep_chr: [chr1, chr2, chr3, chr4, chr5, chr6, chr7, chr8, chr9, chr10, chr11, chr12, chr13, chr14, chr15, chr16, chr17,
+           chr18, chr19, chr20, chr21, chr22, chrX, chrY]
+seed: 1
+threads: 16
+
+# Subsample: per sample, at most `cap_per_sample` lineage cells, drawn uniformly within the sample, so that the
+# within-sample proportions of OPC / COP / Oligodendrocyte and of their states are kept in expectation.
+cap_per_sample: 600
+
+# WNN parameters as in tasks/20261209_vascular/20261210_wnn (tasks/20261109_astro_eda/20261130_annot_excl_HD_Alc)
+wnn:
+  n_pcs: 50
+  rna_dims: [1, 30]
+  lsi_dims: [3, 30]       # re-check with this object's DepthCor
+  nfeatures: 3000
+  top_feature_min_cutoff: q5
+  prune_snn: 0.05
+  k_nn: 20
+  cluster_algorithm: 3
+  cluster_n_start: 5
+  resolutions: [0.2, 0.3, 0.5, 0.8, 1.0]
+
+check_genes: [PDGFRA, VCAN, PTPRZ1, GPR17, BCAS1, TCF7L2, MBP, PLP1, MOG, OPALIN, RBFOX1, SERPINA3, C4B, HSPA1A,
+              SNAP25, GFAP, P2RY12, CLDN5]
+
+# Gene sets for cluster evidence (02_evidence.R). Lineage and contamination sets are canonical markers; state sets
+# follow published disease-associated oligodendrocyte states (DOL: Kenigsbuch 2022 Nat Neurosci, Zhou 2020 Nat Med
+# Serpina3n+C4b+; DA1 / DA2 / IFN: Pandey 2022 Cell Rep) and stress programs; human gene symbols.
+gene_sets:
+  OPC: [PDGFRA, VCAN, PTPRZ1, BCAN, CSPG4, OLIG1]
+  COP_NFOL: [GPR17, BCAS1, TCF7L2, ENPP6, FYN, SOX4, BMP4]
+  MatureOL: [MOG, MOBP, PLP1, MAG, CNP, MBP, ERMN, OPALIN]
+  DOL: [SERPINA3, C4B, C4A, IL33, KLK6, CDKN1A, B2M]
+  MHC: [HLA-A, HLA-B, HLA-C, B2M, PSMB8, HLA-DRA, CD74]
+  IFN: [IFIT1, IFIT3, ISG15, IFI6, IFI44L, MX1, STAT1, IFITM3, IFI27]
+  HSP: [HSPA1A, HSPA1B, HSPH1, DNAJB1, HSP90AA1, BAG3, HSPB1]
+  IEG: [FOS, JUN, JUNB, EGR1, IER2, NR4A1, ATF3]
+  ISR: [ASNS, DDIT4, SLC3A2, SLC38A2, NUPR1, TRIB3, CHAC1, SESN2, SLC7A11]
+  SharedDE: [AZGP1, SLC38A2, SLC5A3, CDKL1, MRPS6, NPTX2, KCNIP3, CHDH, TPD52L1, FKBP5, PDK4, KLF15]   # 20261206_oligo_pb_de
+  Neuron: [SNAP25, SYT1, RBFOX3, GRIN2B, NRGN]
+  Astrocyte: [GFAP, AQP4, SLC1A2, GJA1, ALDH1L1]
+  Microglia: [P2RY12, CSF1R, CX3CR1, DOCK8]
+  Vascular: [CLDN5, FLT1, PDGFRB, VWF]
+evidence_resolutions: [0.3, 0.5, 1.0]
+
+# Annotation (03_labels.R): WNN clusters at `label_resolution` -> level1 (OPC / COP / Oligo / Doublet / LowInfo) and
+# level2 (state, named after its top x_bc markers; results/evidence/markers_res1.csv). Claude, 2026-12-13.
+# LowInfo: low RNA depth with MALAT1 / mitochondrial / scattered off-lineage genes as top markers.
+# "single dataset": > 80 % of the cluster's cells come from one dataset (kept as states, flagged in the results).
+label_resolution: 1.0
+labels:
+  "0":  [Oligo, Oligo_CRYAB]       # QDPR CRYAB LAMP2 SPP1 FTH1 SELENOP
+  "1":  [Oligo, Oligo_PCDH9]       # PCDH9 IL1RAPL1 PPP2R2B CTNNA3
+  "2":  [LowInfo, LowInfo_1]       # MALAT1 CLDN11 + HES3 CD1C KRT25; median 1147 UMI
+  "3":  [Oligo, Oligo_OPALIN]      # NRXN3 PPP2R2B SVEP1 OPALIN
+  "4":  [OPC, OPC_LHFPL3]          # LHFPL3 NRXN1 PCDH15; median 1510 UMI
+  "5":  [OPC, OPC_SOX5]            # SOX5 DSCAM TNR; median 6248 UMI
+  "6":  [Oligo, Oligo_SLC5A11]     # SLC5A11 RASGRF1 TF
+  "7":  [LowInfo, LowInfo_2]       # mitochondrial genes, median 659 UMI
+  "8":  [Oligo, Oligo_ST18]        # NKAIN2 ST18 CNTNAP4 MOBP
+  "9":  [Oligo, Oligo_RBFOX1]      # RBFOX1 FMNL2 ACSBG1
+  "10": [Oligo, Oligo_PLP1hi]      # PLP1 CRYAB CNP FTL PTGDS
+  "11": [Oligo, Oligo_LRP2]        # NEAT1 LRP2 LUCAT1 ABCA6; highest FKBP5 SLC38A2 AZGP1 NUPR1
+  "12": [Oligo, Oligo_DST]         # SLC5A11 DST RNF220; lower depth than Oligo_SLC5A11
+  "13": [Doublet, Doublet_Neuron]  # SYT1 SNAP25
+  "14": [Oligo, Oligo_GLUL]        # NEAT1 GLUL ELOVL5; FOS BAG3
+  "15": [Doublet, Doublet_Astro]   # GPC5 SLC1A2 GFAP
+  "16": [OPC, OPC_ATRNL1]          # NRCAM ATRNL1 SHISA9
+  "17": [Oligo, Oligo_ERBB4]       # ERBB4 FRY OPALIN
+  "18": [Doublet, Doublet_Micro]   # DOCK8 APBB1IP
+  "19": [Oligo, Oligo_HSP]         # CRYAB HSPA1A SPP1; single dataset (Health_ATAC_CN)
+  "20": [COP, COP]                 # BCAS1 GPR17
+  "21": [OPC, OPC_RALYL]           # RALYL GRIA4
+  "22": [Doublet, Doublet_Micro]   # DOCK8 with OPC genes
+  "23": [OPC, OPC_APOD]            # APOD GPNMB CST3; single dataset (AD_RNA_NC_1)
+  "24": [OPC, OPC_PDZD2]           # PDZD2 MACF1; single dataset (ALS_Multi_PNAS_1)
+  "25": [OPC, OPC_HSP]             # HSPH1; 15 samples
+  "26": [Oligo, Oligo_IFN]         # ISG15 IFIT3 B2M HLA-C; 74 % one sample (MS_RNA_FCN)
+
+# Final labels (2026-12-16): cluster label -> [ol_level1, ol_level2]; cluster labels not listed keep their `labels` entry.
+# Evidence: results/merge_eval/ (10_merge_eval.R, 10b_merge_depth.R; depth-matched pairwise markers), cluster tree across
+# resolutions, first-round sccomp directions. Decisions and reasons in TASK.md ("Final annotation").
+final_labels:
+  LowInfo_1:     [Oligo, Oligo_lowfeature]   # Mike, 2026-12-16
+  LowInfo_2:     [Oligo, Oligo_lowfeature]
+  Oligo_DST:     [Oligo, Oligo_lowfeature]   # 1 / 0 depth-matched markers vs lowfeature; own markers = MIDAS artifact genes
+  Oligo_PLP1hi:  [Oligo, Oligo_lowfeature]   # ~1000 genes / cell; markers = abundant short transcripts (PLP1 FTL CRYAB TUBA1A)
+  Oligo_PCDH9:   [Oligo, Oligo_OPALIN]       # 0 / 1 vs OPALIN; extra genes in PCDH9 = XIST + MIDAS artifact genes
+  Oligo_HSP:     [Oligo, Oligo_CRYAB]        # inside the CRYAB cluster at res 0.5 / 0.8; 64 % one snATAC dataset
+  Oligo_SLC5A11: [Oligo, Oligo_RBFOX1]       # vs ST18: 11 / 5, SLC5A11 side mitochondrial / abundant genes
+  Oligo_ST18:    [Oligo, Oligo_RBFOX1]       # vs RBFOX1: 11 / 21; one cluster at res 0.8; same sccomp direction
+  OPC_LHFPL3:    [OPC, OPC]                  # vs SOX5: 23 / 0, LHFPL3 side = RASGEF1B + MIDAS artifact genes
+  OPC_SOX5:      [OPC, OPC]
+  OPC_PDZD2:     [OPC, OPC]                  # nuclear speckle transcripts (SRRM2 PNISR ARGLU1), 89 % one dataset
+  OPC_RALYL:     [Doublet, Doublet_OPC_Oligo]   # PDGFRA 85 % VCAN 98 % and MOG 88 % PLP1 100 % of cells; highest depth
+
+# Merge evaluation (10_merge_eval.R): pairwise marker genes between clusters of the same class (MIDAS x_bc RNA).
+# pct_diff = pct_in - pct_out in percentage points (Mike, 2026-12-16: markers must also differ in the fraction of
+# expressing cells, not only in AUC / logFC).
+merge_eval:
+  cap: 3000          # cells per cluster
+  auc_min: 0.7
+  lfc_min: 0.5       # presto logFC (difference of mean log-normalised expression)
+  pct_in_min: 20     # % of the cells of the cluster expressing the gene
+  pct_diff_min: 20   # percentage points
+
+# Composition (04_sccomp.R). Tests: states within OPC and within Oligo; OPC / COP / Oligo within the lineage ("Lineage").
+# Doublet cells are not counted (Oligo_lowfeature is). Each disease against Healthy of the same DATASETs, plus all
+# diseases pooled.
+sccomp:
+  out_dir: results/sccomp_merged   # results/sccomp: first annotation (cluster labels, without LowInfo), 2026-12-13
+  classes: [Lineage, OPC, Oligo]
+  workers: 8               # fits in parallel (2026-12-16; one fit uses only 1-2 cores)
+  cores_per_fit: 2         # `cores` of sccomp_estimate / sccomp_remove_outliers; workers x cores_per_fit <= 16
+  lodo_min_datasets: 3     # LODO only in comparisons with at least this many datasets
+  min_cells_per_sample: {Lineage: 50, OPC: 20, Oligo: 50}   # cells of the class in the subsample
+  untested_diseases: []
+  min_samples_per_arm: 3
+  inference_method: pathfinder
+  logit_fold_change: 0.1
+  fdr: 0.05
+
+# Pseudobulk DE (06_state_de.R), edgeR QL; measured counts for disease vs Healthy (between samples)
+de:
+  focus: [Oligo_LRP2, Oligo_CRYAB, Oligo_OPALIN, Oligo_GLUL, Oligo_PLP1hi]   # each vs the other Oligo states, within samples
+  min_cells: 10          # cells per sample in the focus state and in the rest
+  expanded: [Oligo_LRP2, Oligo_CRYAB]                                        # removed in set Oligo_wo_expanded
+  within_states: [Oligo_PCDH9, Oligo_SLC5A11, Oligo_CRYAB, Oligo_OPALIN]
+  min_cells_set: 20      # cells per sample in the set, disease vs Healthy
+  lfc: 0.5
+
+# chromVAR on measured ATAC (07_chromvar.R): focus Oligo state vs the other Oligo cells, within samples
+chromvar:
+  focus: [Oligo_LRP2, Oligo_CRYAB, Oligo_OPALIN]
+  min_cells: 10

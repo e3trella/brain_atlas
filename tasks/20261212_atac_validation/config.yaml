@@ -1,0 +1,17 @@
+# ---- Data ----
+atac_midas: data/processed/Atlas_20260721/output/atac/atac_midas_epoch2000.h5ad   # MIDAS x_bc ATAC, binary, all cells
+atac_measured: data/processed/Atlas_20260721/merged_atac.h5ad                     # measured ATAC (counts), own cell order
+rna_measured: data/processed/Atlas_20260721/merged_rna.h5ad                       # measured RNA counts, own cell order
+annotation: data/metadata/cell_annotations_consensus95.csv.gz                     # same cell order as the MIDAS h5ad
+label_col: supercluster_consensus
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx                           # sheet 1, Enrollment == Y
+peak_annot: tasks/20261116_micro_da/results/peak_annot.csv                        # closest gene per peak
+drop_classes: [Miscellaneous, Splatter, Bergmann glia, Hippocampal CA4]
+chunk_rows: 50000             # cells read per chunk
+
+# ---- Comparison ----
+min_cells: 200                # cells per class in each source (pred, meas, recon)
+min_cells_dataset: 100        # cells per class in one snRNA dataset for the per-dataset comparison
+min_frac: 0.01               # peak kept if open in >= this fraction of cells of one kept class, in pred and in meas
+pseudo: 0.01                 # added to the depth-scaled open fraction before log2
+marker_frac: 0.05             # top fraction of peaks by measured specificity = class marker peaks

@@ -1,0 +1,61 @@
+parent_object: tasks/20261209_vascular/20261210_wnn/results/vascular_wnn.rds          # MIDAS x_bc RNA + ATAC, 29,456 cells
+level1_labels: tasks/20261209_vascular/20261210_annotation/results/level1/cell_labels.rds  # vasc_level1, same cell order as the object
+annotation_config: tasks/20261209_vascular/20261210_annotation/config.yaml                # level1_sets, contam_sets, state_sets are read from here
+# Branches: vasc_level1 labels reclustered together. Doublet_EC_Mural and Contam_* are left out.
+branches:
+  EC: [Endothelial]
+  Mural: [Pericyte, SMC]
+seed: 1
+threads: 8
+# WNN parameters as in ../20261210_wnn (lsi_dims re-checked per branch with DepthCor in the log)
+wnn:
+  n_pcs: 50
+  rna_dims: [1, 30]
+  lsi_dims: [3, 30]
+  nfeatures: 3000
+  top_feature_min_cutoff: q5
+  prune_snn: 0.05
+  k_nn: 20
+  cluster_algorithm: 3
+  cluster_n_start: 10
+  resolutions: [0.2, 0.3, 0.5, 0.8, 1.0]
+marker_res: [0.3, 0.5, 0.8]    # FindAllMarkers at these resolutions
+markers:
+  logfc_threshold: 0.25
+  min_pct: 0.25
+  max_cells_per_ident: 1000
+  n_top: 15
+# Zonation / subtype panel for vasc_level2 (Claude, 2026-12-13; from Yang 2022 Nature, Garcia 2022 Nature and the mouse atlas of
+# Vanlandewijck 2018, recalled from memory, not re-read). All genes checked present in the 13,821 MIDAS genes; GJA4, ESM1, KCNE3,
+# CNN1, SOST, HIGD1B, NDUFA4L2, PLN, MFAP4 are not in the gene set. SELP and VCAM1 are left out of EC_venous because they are also
+# activation genes (state_sets$Activated).
+zonation_sets:
+  EC_arterial: [BMX, SEMA3G, HEY1, HEY2, EFNB2, GJA5, VEGFC, FBLN5, ELN, ALPL, DKK2]
+  EC_capillary: [MFSD2A, SLC7A5, TFRC, CA4, SLC16A1, SLCO1A2, RGCC]
+  EC_venous: [ACKR1, NR2F2, TSHZ2, ADGRG6, PLA2G4A, IL1R1]
+  EC_angiogenic: [PGF, ANGPT2, APLN]
+  Pericyte_transport: [SLC6A12, SLC6A1, SLC38A11, SLC20A2, SLC19A1]
+  Pericyte_ECM: [COL4A1, COL4A2, LAMA2, FN1, COL4A3, ITGA8]
+dotplot_genes:
+  EC: [CLDN5, FLT1, BMX, SEMA3G, HEY1, EFNB2, GJA5, VEGFC, FBLN5, ELN, ALPL, MFSD2A, SLC7A5, TFRC, CA4, SLC16A1, SLCO1A2,
+       ACKR1, NR2F2, TSHZ2, ADGRG6, PLA2G4A, IL1R1, PGF, ANGPT2, APLN, VCAM1, SELE, ICAM1, IFI44L, MX1, HLA-DRB1, CD74,
+       ADM, LDHA, HSPA1A, FOS, PDGFRB, RGS5]
+  Mural: [PDGFRB, RGS5, KCNJ8, ABCC9, CSPG4, ANPEP, NOTCH3, SLC6A12, SLC6A1, SLC38A11, SLC20A2, SLC19A1, COL4A1, COL4A2, LAMA2,
+          FN1, COL4A3, ITGA8, ACTA2, MYH11, TAGLN, DES, LMOD1, KCNMB1, MYOCD, CLDN5, FLT1, DCN, LUM, COL1A2, IFI44L,
+          HLA-DRB1, ADM, HSPA1A, FOS, JUNB]
+
+# vasc_level2 (Mike, 2026-12-13: zonation by scores; 03_level2_labels.R)
+label_res: 0.8                 # branch clusters used for the flags and the reference clusters
+# Flags: cells of these branch clusters get vasc_level2 = Doublet / LowInfo and are left out of later analyses
+cluster_flags:
+  EC: {Doublet: [8], LowInfo: [1]}
+  Mural: {Doublet: [7, 9], LowInfo: [2]}
+# EC zonation from the EC_arterial / EC_capillary / EC_venous module scores (computed on the EC branch, 02_evidence.R).
+# Threshold of a segment = bg_quantile of its score in the reference clusters of the other two segments. A cell passes a segment
+# when its score is above that threshold. One pass -> that segment; none -> EC_Unassigned; more than one -> EC_Mixed.
+zonation_ref:
+  Arterial: [7]
+  Capillary: [3]
+  Venous: [6]
+bg_quantile: 0.95
+zonation_score_cols: {Arterial: EC_arterial, Capillary: EC_capillary, Venous: EC_venous}

@@ -64,6 +64,16 @@ Run separately for Tel and Mid (`astro_region`); Health_ATAC_CNS excluded.
 7. Reported per iteration (not stop rules): Reactive % by DATASET and by batch, signature genes and their overlap with the previous
    iteration and with Hallmark inflammation sets, within-sample depth ratio Reactive / reference.
 
+## First run (2026-12-11, stopped by Mike during Tel iteration 5)
+`scripts/01_measured_counts.R` -> `results/counts_<region>.rds`; `scripts/02_iterate.R <region>` -> `results/iter/<region>/`, log `logs/iterate.log`.
+- Mid: converged at iteration 7 (changed 0.3%). Reactive 6,635 (11.7%) at iteration 0 -> 24,683 (43.6%). Largest batch <= 9.4% at every
+  iteration, so the stop rule never fired; Drug_RNA_NC_1 holds 44-50%. Iteration 1 up signature is inflammatory (CCL2, IRF1, ICAM1, NFKB2,
+  CEBPD, IL1R1, SOD2, GBP2); by iteration 7 it is CD44 / VIM / ANXA1 / S100A10 / AEBP1 / FLNC / MYOF, without CCL2, C3, SERPINA3. Final calls
+  include 86% of Mid_GFAPhigh_CPAMD8 and 72% of Mid_Homeo_lowUMI, and only 71% of Mid_Reactive_SERPINA3.
+- Tel: iteration 1 had only 17 up genes. Reactive 64.5% (iteration 1) -> 75.2% (2) -> 73.1% (4). By iteration 4 the up genes are homeostatic
+  (GRM3, SLC1A2, SLC1A3, GJB6, WIF1, GPC5) and CD44, C3, ANXA1, GFAP, SERPINA3 are down: the Reactive group has become the homeostatic side.
+  Only `de_iter01-04.csv.gz` and `excluded_genes.csv` were written. Each Tel DE step took 3.5-6 h once 230-280 samples entered `~ batch + group`.
+
 ## Decisions
 - (Mike, 2026-12-10) Goal; stop the iteration when the Reactive cells come mainly from one source.
 - (Mike, 2026-12-10) The initial groups are the current Reactive / Homeostatic labels (no separate seed gene sets).

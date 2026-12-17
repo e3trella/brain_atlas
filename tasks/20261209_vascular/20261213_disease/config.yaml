@@ -1,0 +1,63 @@
+labels: tasks/20261209_vascular/20261213_level2/results/level2/cell_labels.rds   # vasc_level2 of all 29,456 Vascular cells
+parent_meta: tasks/20261209_vascular/20261210_wnn/results/cell_meta.rds           # DATA_MODALITY per cell
+annotation_config: tasks/20261209_vascular/20261210_annotation/config.yaml        # state_sets
+level2_config: tasks/20261209_vascular/20261213_level2/config.yaml                # zonation_sets (Pericyte_transport, Pericyte_ECM)
+rna_measured: data/processed/Atlas_20260721/merged_rna.h5ad                       # measured RNA counts (sample-level comparisons)
+mural_object: tasks/20261209_vascular/20261213_level2/results/Mural/Mural_wnn.rds
+mural_meta: tasks/20261209_vascular/20261213_level2/results/Mural/cell_meta.rds
+mg_meta: data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.cell_meta_20261113.rds
+sample_sheet: data/metadata/2026-11-11_brain_atlas.xlsx                           # sheet 1, Enrollment == Y; DATASET, DISEASE, REGION_L3
+control: Healthy
+seed: 1
+threads: 16
+
+# Strata: disease and Healthy are compared within DATASET x REGION_L3; strata without both groups are dropped.
+# "Any" = every disease of a dataset pooled against its Healthy samples.
+min_samples_per_arm: 3
+fdr: 0.05
+
+# 01 composition ----
+comp_groups: [EC_Arterial, EC_Capillary, EC_Venous, EC_Mixed, EC_Unassigned, Pericyte, SMC]
+min_cells_comp: 20             # vascular cells of comp_groups per sample
+inference_method: pathfinder   # as in the microglia / astrocyte sccomp tasks
+logit_fold_change: 0.1
+# Ratios tested with a binomial GLMM: cbind(num, den - num) ~ stratum + status + (1 | batch)
+ratios:
+  Unassigned_of_EC:
+    num: [EC_Unassigned]
+    den: [EC_Arterial, EC_Capillary, EC_Venous, EC_Mixed, EC_Unassigned]
+  Pericyte_coverage:
+    num: [Pericyte]
+    den: [Pericyte, EC_Arterial, EC_Capillary, EC_Venous, EC_Mixed, EC_Unassigned]
+min_den_ratio: 20
+
+# 02 programs (measured counts) ----
+pb_populations:
+  EC: [EC_Arterial, EC_Capillary, EC_Venous, EC_Mixed, EC_Unassigned]
+  Pericyte: [Pericyte]
+min_cells_pb: 20
+# Program gene sets added here (Claude, 2026-12-13, fixed before looking at disease results); the others come from
+# annotation_config$state_sets and level2_config$zonation_sets. All genes checked present in merged_rna.h5ad (MARVELD2 is not).
+extra_sets:
+  BBB_junction: [CLDN5, OCLN, TJP1, CDH5, ESAM, JAM2, LSR]
+  BBB_transport: [SLC2A1, MFSD2A, ABCB1, ABCG2, SLC7A5, SLC16A1, TFRC, SLCO1A2]
+  Angiogenic_leaky: [ANGPT2, PGF, APLN, KDR, PLVAP, CXCR4]
+  Contractile: [ACTA2, MYH11, TAGLN, DES]
+programs:
+  EC: [BBB_junction, BBB_transport, Angiogenic_leaky, Activated, IFN, MHC_II, Hypoxia, HSP, IEG]
+  Pericyte: [Pericyte_transport, Pericyte_ECM, Contractile, Activated, IFN, MHC_II, Hypoxia, HSP, IEG]
+de_lfc: 0.5
+# Unassigned vs Capillary EC within samples (what EC_Unassigned is)
+within_min_cells: 10
+
+# 03 merge check (Mural res 0.8 clusters, x_bc counts) ----
+merge_res: 0.8
+merge_pairs: [[0, 4], [0, 1], [4, 1], [5, 6]]   # 0 / 4 = question; 0 / 1, 4 / 1 = transport vs ECM pericytes; 5 / 6 = SMC pair
+merge_min_cells: 10             # 20 left only 1-3 samples per pair (2026-12-13)
+merge_lfc: 1
+noise_genes_config: tasks/20261109_astro_eda/20261130_annot_excl_HD_Alc/config.yaml   # the 20 Poisson-like noise genes, left out of the counts
+
+# 04 microglia link ----
+mg_exclude: [C5_T_NK_CD8, C8_BAM_LYVE1, C11_IRF4_striatum]
+mg_states: [C2_Lipid_GPNMB, C7_Inflam_IL1B, C3_Inflam_TMEM163, C10_Homeo_GPR183, C4_Ribo_MHC, C6_Stress_HSP]
+min_mg_cells: 50
