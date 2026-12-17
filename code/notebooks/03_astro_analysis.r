@@ -35,11 +35,7 @@ obj <- RunUMAP(
   seed.use    = 42
 )
 
-cols <- paletteer::paletteer_d(
-  "pals::glasbey",
-  n = 23,
-  type = "discrete"
-)
+cols = paletteer::paletteer_d("Polychrome::alphabet", n = 20)
 
 obj <- readr::read_rds("data/processed/Atlas_20260721/output/astro_reMIDAS_subFrontal.rds")
 

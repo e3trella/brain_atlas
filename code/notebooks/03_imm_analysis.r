@@ -9,11 +9,8 @@ library(scCustomize)
 env <- new.env()
 sys.source("code/src/r/annotation_utils.R", envir = env, keep.source = FALSE)
 
-cols <- paletteer::paletteer_d(
-  "pals::glasbey",
-  n = 21,
-  type = "discrete"
-)
+cols = paletteer::paletteer_d("Polychrome::alphabet", n = 23)
+
 metadata = readxl::read_excel("data/metadata/2026-08-10_brain_atlas.xlsx")
 
 obj <- readRDS("data/processed/Atlas_20260721/output/wnn/pure_imm/candidate_pure_imm_wnn_seurat.rds")
