@@ -56,13 +56,14 @@ Work before 2026-11-05 used a different layout. Leave it in place.
 - To learn the structure of a dataset, run a command that prints only a summary, such as dimensions, metadata columns, or label values. Never print expression matrices or full tables.
 - `data/` is read-only. Everything else may be edited, except as limited for `src/` above.
 - Scripts write all outputs, such as processed data, plots, and tables, to their own task's `results/` and may overwrite only their own outputs there. Do not delete or move existing files, or overwrite files produced by other scripts or tasks, without explicit approval.
-- Sample sheet: `data/metadata/2026-11-11_brain_atlas.xlsx`, sheet 1, rows with `Enrollment == Y`. Its `DONOR_ID` is the sample ID and equals `batch` in the Seurat objects. It is not an individual ID: one person can have several samples.
+- Sample sheet: `data/metadata/2026-11-11_brain_atlas.xlsx`, sheet 1, rows with `Enrollment == Y`. Its `batch` is the sample ID and equals `batch` in the Seurat objects. It is not an individual ID: one person can have several samples.
 
 ## R
 
 - Run R scripts with `Rscript`, for example `Rscript tasks/<task>/scripts/example.R`. Load shared code with `source("src/io.R")`. Use the default R installation; the project does not use `.Rprofile` or renv.
 - Use Seurat v5 APIs, for example `Seurat::GetAssayData(layer = "counts")` rather than the deprecated `slot = "counts"`.
 - When working with Seurat objects, complete the task from `obj@meta.data` where possible, for example filtering samples there, instead of subsetting or rebuilding the object.
+- 在编写、修改或重构 R 脚本时，优先使用 `tidyverse` 生态（如 `dplyr`、`tidyr`、`purrr`、`stringr`、`readr` 和 `ggplot2` 等）进行数据处理、读写与可视化；仅在 `tidyverse` 无法满足性能要求、缺乏对应功能或外部依赖包有明确格式要求时，才回退使用 base R 或 `data.table` 等方案。
 
 ## Python
 

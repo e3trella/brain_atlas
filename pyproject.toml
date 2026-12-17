@@ -9,6 +9,7 @@ dependencies = [
     "leidenalg>=0.12.0",
     "muon>=0.1.9",
     "openpyxl>=3.1.5",
+    "pyarrow>=26.0.1",
     "scmidas>=0.3.0",
     "tensorboard>=2.21.0",
 ]
@@ -16,8 +17,3 @@ dependencies = [
 [[tool.uv.index]]
 url = "https://mirrors.aliyun.com/pypi/simple/"
 default = true
-
-[tool.uv.workspace]
-members = [
-    "external_tools/pyscenic",
-]
